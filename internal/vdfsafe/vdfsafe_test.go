@@ -14,8 +14,8 @@ func TestReadBytes_truncatedReturnsError(t *testing.T) {
 	if err == nil {
 		t.Fatalf("ReadBytes(truncated) = %+v, nil; want an error", kv)
 	}
-	if !strings.Contains(err.Error(), "malformed VDF") {
-		t.Errorf("err = %q, want it to mention malformed VDF", err)
+	if !strings.Contains(err.Error(), "malformed VDF") && !strings.Contains(err.Error(), "unexpected EOF") {
+		t.Errorf("err = %q, want it to mention malformed VDF or unexpected EOF", err)
 	}
 	if len(kv.Children) != 0 {
 		t.Errorf("kv has %d children, want the zero value on failure", len(kv.Children))

@@ -24,6 +24,8 @@ var (
 func TestWailsDTOContractRejectsLongLivedSecrets(t *testing.T) {
 	allowed := map[string]string{
 		dtoFieldID(reflect.TypeOf(CodeView{}), "Code"):                      "short-lived Steam Guard OTP",
+		dtoFieldID(reflect.TypeOf(BattleNetCodeView{}), "Code"):             "short-lived Battle.net OTP",
+		dtoFieldID(reflect.TypeOf(BattleNetRecoveryView{}), "URI"):          "single-view Battle.net recovery otpauth URI",
 		dtoFieldID(reflect.TypeOf(enrollmentflow.RevocationView{}), "Code"): "single-view revocation recovery code",
 		dtoFieldID(reflect.TypeOf(SteamRevocationView{}), "Code"):           "single-view service revocation recovery code",
 		dtoFieldID(reflect.TypeOf(SensitiveViewGrant{}), "RequestID"):       "short-lived UI request correlation",

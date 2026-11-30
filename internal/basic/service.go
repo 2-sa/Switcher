@@ -15,12 +15,12 @@ import (
 	"TcNo-Acc-Switcher/internal/security"
 	"TcNo-Acc-Switcher/internal/stats"
 	"TcNo-Acc-Switcher/internal/tray"
-	"TcNo-Acc-Switcher/internal/winutil"
 )
 
 type BasicService struct {
 	mu                      sync.Mutex
 	PS                      *platform.PlatformService
+	preparedSave            *preparedSaveCurrent
 	gameStatsActiveMu       sync.RWMutex
 	gameStatsActivePlatform string
 
@@ -107,7 +107,14 @@ func (b *BasicService) SaveCurrent(platformKey, accountName string) error {
 	}
 	platformKey = strings.TrimSpace(platformKey)
 	accountName = strings.TrimSpace(accountName)
-	err := SaveCurrent(b.deps(), platformKey, accountName)
+	var err error
+	if b.preparedSave != nil && b.preparedSave.flow.PlatformKey == platformKey {
+		prepared := b.preparedSave
+		b.preparedSave = nil
+		err = prepared.save(b.deps(), accountName)
+	} else {
+		err = SaveCurrent(b.deps(), platformKey, accountName)
+	}
 	if err != nil {
 		slog.Default().Error("SaveCurrent failed",
 			"platform", platformKey,
@@ -119,6 +126,12 @@ func (b *BasicService) SaveCurrent(platformKey, accountName string) error {
 
 // SuggestedSaveAccountName returns a platform-specific suggested display name for Save Current.
 func (b *BasicService) SuggestedSaveAccountName(platformKey string) (string, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.suggestedSaveAccountName(platformKey)
+}
+
+func (b *BasicService) suggestedSaveAccountName(platformKey string) (string, error) {
 	if err := security.RequireUnlocked(); err != nil {
 		return "", err
 	}
@@ -127,20 +140,6 @@ func (b *BasicService) SuggestedSaveAccountName(platformKey string) (string, err
 	if platformKey == "" {
 		slog.Debug("suggested save name skipped: empty platform")
 		return "", nil
-	}
-	if d, _, derr := readDescriptor(platformKey); derr == nil && d.ExitBeforeSave {
-		if ps, perr := platform.LoadPlatformSettings(platformKey); perr == nil {
-			if err := winutil.ErrIfCannotKill(d.ExesToEnd, winutil.ClosingMethod(ps.ClosingMethod)); err != nil {
-				slog.Debug("suggested save name pre-kill blocked", "platform", platformKey, "err", err)
-				return "", err
-			}
-			slog.Debug("suggested save name pre-kill", "platform", platformKey, "reason", "ExitBeforeSave")
-			opts := winutil.KillOpts{
-				NativeQuit:          descriptorNativeQuit(b.deps(), FlowContext{PlatformKey: platformKey, Descriptor: d}),
-				BeforeElectronSynth: electronBeforeKillSynth(b.deps(), platformKey, d.ExesToEnd),
-			}
-			_ = winutil.KillByNameWithOpts(d.ExesToEnd, winutil.ClosingMethod(ps.ClosingMethod), opts)
-		}
 	}
 	folder, _ := resolveExeFolder(b.deps(), platformKey)
 	slog.Debug("suggested save name collect begin", "platform", platformKey, "folder", folder)

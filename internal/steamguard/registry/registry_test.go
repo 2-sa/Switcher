@@ -48,7 +48,7 @@ func TestUpsertStatusRemove(t *testing.T) {
 	if has, pending := Status(first); has || pending {
 		t.Fatalf("removed status = %v, %v", has, pending)
 	}
-	info, err := os.Stat(filepath.Join(root, "SteamGuard", fileName))
+	info, err := os.Stat(filepath.Join(root, "Authenticators", fileName))
 	if err != nil {
 		t.Fatal(err)
 	}

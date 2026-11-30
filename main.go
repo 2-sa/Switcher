@@ -30,6 +30,7 @@ import (
 	"TcNo-Acc-Switcher/internal/steam"
 	"TcNo-Acc-Switcher/internal/steambrowser"
 	"TcNo-Acc-Switcher/internal/steamguard"
+	"TcNo-Acc-Switcher/internal/streamer"
 	"TcNo-Acc-Switcher/internal/tray"
 	"TcNo-Acc-Switcher/internal/winutil"
 
@@ -89,6 +90,15 @@ func init() {
 	application.RegisterEvent[platform.UserDataMoveProgressPayload](platform.UserDataMoveProgressEvent)
 	application.RegisterEvent[serverpicker.PingResult](serverpicker.PingEvent)
 	application.RegisterEvent[string](serverpicker.PingDoneEvent)
+	application.RegisterEvent[steam.OwnedGamesPatch](steam.OwnedGamesUpdatedEvent)
+	application.RegisterEvent[steambrowser.ViewState](steambrowser.StateEvent)
+	application.RegisterEvent[streamer.State](platform.StreamerModeChangedEvent)
+	application.RegisterEvent[string](platform.WindowsAccentChangedEvent)
+	application.RegisterEvent[steamguard.SensitiveViewGrant](steamguard.SensitiveViewGrantEvent)
+	application.RegisterEvent[steamguard.ConfirmationsGrant](steamguard.ConfirmationsGrantEvent)
+	application.RegisterEvent[steamguard.LoginAgainRequest](steamguard.LoginAgainRequestEvent)
+	application.RegisterEvent[any](steamguard.ConfirmationsContextEvent)
+	application.RegisterEvent[any](steamguard.SensitiveViewRevokedEvent)
 
 	// Steam Guard enrollment adds accounts to the Steam account store from a
 	// package that holds no SteamService; this is how it asks for their avatars.
@@ -101,6 +111,10 @@ func init() {
 	steamguard.RegisterForgetHandler(steamGuardSvc)
 
 	platform.SetSteamLaunchHooks(steam.SaveFolderFromConfirmedExe, steam.ResolveSteamExePath)
+	basic.SetFlowWarningReporter(func(titleKey, message string) {
+		app.EmitToast("warning", "i18n:"+titleKey, message, 8000)
+	})
+	basic.RegisterCredentialSessionBackups(basicSvc)
 	platform.SetSteamReset(steam.ResetToDefaults)
 	platform.SetControllerSupportChangedHook(controllerSvc.SetEnabled)
 	platform.SetDiscordPresenceRefreshHook(discordRPC.RefreshAsync)
@@ -128,6 +142,13 @@ func main() {
 	// ever swapping the binary (the app "vanishes" and stays on the old
 	// version). In helper mode this call never returns.
 	updater.HandleHelperMode()
+
+	restartArgs, err := winutil.WaitForRestartParent(os.Args[1:])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "restart handoff:", err)
+		os.Exit(1)
+	}
+	os.Args = append(os.Args[:1], restartArgs...)
 
 	exeDir, err := platform.ResolveExeDir()
 	if err != nil {
@@ -225,8 +246,7 @@ func main() {
 		}
 		os.Exit(0)
 	}
-	// Wrapped so a failed elevation below can swap in the lock it re-took.
-	defer func() { releaseSingleton() }()
+	defer releaseSingleton()
 	winutil.RegisterSingletonReleaser(releaseSingleton)
 
 	// "Always run as admin" hands over to an elevated copy here, after the
@@ -236,13 +256,8 @@ func main() {
 		if err := winutil.RestartElevated(os.Args[1:]); err != nil {
 			// Declined at the UAC prompt, or blocked by policy. Carry on
 			// unelevated rather than leaving a preference the user cannot reach
-			// to turn off. RestartElevated drops the single-instance lock before
-			// it asks, so take it back.
+			// to turn off. Failed restarts leave the single-instance lock held.
 			slog.Warn("always run as admin: continuing unelevated", "err", err)
-			if again, alreadyRunning, aerr := winutil.TryAcquireSingleton(); aerr == nil && !alreadyRunning {
-				releaseSingleton = again
-				winutil.RegisterSingletonReleaser(again)
-			}
 		}
 	}
 
@@ -290,11 +305,12 @@ func serviceList() []application.Service {
 	// a failure is worth logging rather than swallowing. Without it the service
 	// still registers and reports itself unavailable, so the UI hides the entry
 	// points instead of offering something that cannot work.
-	browserDataPath, err := paths.SteamBrowserDir()
+	browserDataPath, err := paths.AccountBrowserDir()
 	if err != nil {
-		log.Printf("steam browser data path: %v", err)
+		log.Printf("account browser data path: %v", err)
 	}
 	steamBrowserSvc = steambrowser.NewService(steamguard.NewBrowserSessionSource(steamGuardSvc), browserDataPath, true)
+	steamguard.ConfigureBattleNetBrowser(steamGuardSvc, steamBrowserSvc)
 
 	return []application.Service{
 		application.NewService(&FilesystemService{}),

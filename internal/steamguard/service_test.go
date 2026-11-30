@@ -41,7 +41,7 @@ func TestServiceImportRestartLockAndCode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := filepath.Join(root, "SteamGuard"); vaultPath != want {
+	if want := filepath.Join(root, "Authenticators"); vaultPath != want {
 		t.Fatalf("vault path = %q, want %q", vaultPath, want)
 	}
 

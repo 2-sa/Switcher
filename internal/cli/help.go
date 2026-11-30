@@ -16,6 +16,8 @@ Extra argv for the platform exe (e.g. Steam) after swap/launch from CLI or short
 Swap & launch (desktop shortcuts / game tiles):
                      +s:<steamId64> --run-appid=<appId>
                      (Steam only; launches steam://rungameid/<appId> after swap)
+                     tcno://s:<steamId64> steam://rungameid/<appId>
+                     (legacy tcno:\s: links are also supported)
                      +s:<id> --run-shortcut=<urlEncodedFile.lnk>
                      +<platformShort>:<uniqueId> --run-shortcut=<urlEncodedFile.lnk>
                      (launches cached .lnk/.url after swap; resolves Desktop / Start Menu if cache missing)
@@ -33,6 +35,9 @@ List:                --list-platforms
 Other:               -h, --help    Show this help
                      -v, --verbose Debug logging (same as --log-level=debug)
                      --log-level=  Logging: debug, info, warn, error (app + Wails; default info)
+                     --goroutine-leak-profile=<absolute filename>
+                                   Write a Go goroutine leak report after the GUI exits.
+                                   The output file must not already exist.
                      -tray, --tray Start with the main window hidden (tray / background)
                      --allow-steamguard-capture
                                    Let Steam Guard windows be screenshotted or recorded.
