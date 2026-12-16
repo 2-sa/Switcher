@@ -1,6 +1,5 @@
 <script lang="ts">
   import { get } from "svelte/store";
-  import { route } from "../stores/nav";
   import { t } from "../stores/i18n";
   import { pushToast } from "../stores/toast";
   import { formatToastWithError } from "../lib/formatWailsError";
@@ -12,6 +11,9 @@
   import SettingsGroup from "./settings/SettingsGroup.svelte";
   import SettingsToggle from "./settings/SettingsToggle.svelte";
   import { animationsEnabled, setAnimationsEnabled } from "../stores/animationSettings";
+  import { showSidebar, setShowSidebar } from "../stores/sidebarSettings";
+  import { showSearchButton, setShowSearchButton } from "../stores/searchButtonSettings";
+  import { showGameShortcuts, setShowGameShortcuts } from "../stores/shortcutsBarSettings";
   import InterfaceScaleSettings from "./InterfaceScaleSettings.svelte";
 
   $: showResetToThemeBg = !!$currentThemeBgUrl && ($appBgInfo.hasImage || $userOverriddenAppBg);
@@ -43,6 +45,24 @@
     }
   }
 
+  function toggleShowSidebar(): void {
+    const next = !get(showSidebar);
+    setShowSidebar(next);
+    pushToast({ type: "success", message: get(t)("Toast_SavedItem", { item: get(t)("Settings_ShowSidebar") }), duration: 3000 });
+  }
+
+  function toggleShowSearchButton(): void {
+    const next = !get(showSearchButton);
+    setShowSearchButton(next);
+    pushToast({ type: "success", message: get(t)("Toast_SavedItem", { item: get(t)("Settings_ShowSearchButton") }), duration: 3000 });
+  }
+
+  function toggleShowGameShortcuts(): void {
+    const next = !get(showGameShortcuts);
+    setShowGameShortcuts(next);
+    pushToast({ type: "success", message: get(t)("Toast_SavedItem", { item: get(t)("Settings_ShowGameShortcuts") }), duration: 3000 });
+  }
+
   async function resetToThemeBg(): Promise<void> {
     try {
       if ($appBgInfo.hasImage) {
@@ -63,17 +83,7 @@
 
 <SettingsGroup title={$t("Settings_Header_Theme")}>
   <div class="theme-controls">
-    <ThemePickerControls>
-      <button
-        slot="after-controls"
-        type="button"
-        class="btnicontext"
-        on:click={() => route.set({ page: "preview-css" })}
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 5C6 5 2 9.6 1 12 2 14.4 6 19 12 19 18 19 22 14.4 23 12 22 9.6 18 5 12 5ZM12 8.6A3.4 3.4 0 1 1 12 15.4 3.4 3.4 0 1 1 12 8.6Z"/></svg>
-        {$t("PreviewCss")}
-      </button>
-    </ThemePickerControls>
+    <ThemePickerControls />
   </div>
 
   <div class="settings-grid">
@@ -86,6 +96,30 @@
       tooltip={$t("Settings_ReduceMotion_Tooltip")}
       span
       on:change={() => void toggleReduceMotion()}
+    />
+    <SettingsToggle
+      id="theme-show-sidebar"
+      checked={$showSidebar}
+      label={$t("Settings_ShowSidebar")}
+      tooltip={$t("Settings_ShowSidebar_Tooltip")}
+      span
+      on:change={toggleShowSidebar}
+    />
+    <SettingsToggle
+      id="theme-show-search-button"
+      checked={$showSearchButton}
+      label={$t("Settings_ShowSearchButton")}
+      tooltip={$t("Settings_ShowSearchButton_Tooltip")}
+      span
+      on:change={toggleShowSearchButton}
+    />
+    <SettingsToggle
+      id="theme-show-game-shortcuts"
+      checked={$showGameShortcuts}
+      label={$t("Settings_ShowGameShortcuts")}
+      tooltip={$t("Settings_ShowGameShortcuts_Tooltip")}
+      span
+      on:change={toggleShowGameShortcuts}
     />
   </div>
 

@@ -11,6 +11,8 @@
   import { applyAnimationClass } from "./lib/animationClass";
   import { installInputModalityTracking } from "./lib/inputModality";
   import { animationsEnabled, loadAnimationsEnabled } from "./stores/animationSettings";
+  import { showSidebar } from "./stores/sidebarSettings";
+  import { showSearchButton } from "./stores/searchButtonSettings";
   import TitleBar from './components/TitleBar.svelte'
   import PageBackButton from "./components/PageBackButton.svelte";
   import UpdateBar from './components/UpdateBar.svelte'
@@ -120,7 +122,7 @@
     const next = resolveActiveBg($route, $appBgInfo, $platformBgInfo, $currentThemeBgUrl, $userOverriddenAppBg);
     if (appBgLoaded && platformBgPending === 0) activeBg = next;
   }
-  $: showActionBar = $route.page === "home" || $route.page === "platform";
+  $: showActionBar = $route.page === "platform" || ($route.page === "home" && !$showSidebar);
 
   // Content sitting straight on the wallpaper needs a text colour chosen for that
   // wallpaper, not for the theme. Re-derived whenever the background changes, and
@@ -544,7 +546,7 @@
       {/if}
     {/key}
     <div class="workspace">
-      {#if $route.page !== "steam-browser" && $route.page !== "steam-confirmations"}
+      {#if $showSidebar && $route.page !== "steam-browser" && $route.page !== "steam-confirmations"}
         <Sidebar />
       {/if}
     <div class="page-content-wrapper">
@@ -552,16 +554,18 @@
         <header class="workspace-heading">
           <div class="workspace-heading__title">
             <PageBackButton />
-            <div>
+            {#if $route.page === "home" && !$showSidebar}
+              <img class="workspace-heading__logo" src="/img/BearSwitcher-Logo.png" alt="" aria-hidden="true" draggable="false" />
+            {/if}
             <h1>{#if $route.page === "home"}{$t("Shell_Platforms")}{:else}<bdi>{$route.platformName}</bdi>{/if}</h1>
-            <p>{$t($route.page === "home" ? "Shell_PlatformsHint" : $route.platformName === "Steam" && $steamPageTab === "games" ? "Shell_GamesHint" : "Shell_AccountsHint")}</p>
-            </div>
           </div>
           <div class="workspace-heading__actions">
-            <button class="workspace-search" type="button" on:click={() => { if ($route.page === "platform" && $route.platformName === "Steam" && $steamPageTab === "games") focusSteamGamesSearch(); else openSearchOverlay(); }}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-              {$t("Context_Search")}
-            </button>
+            {#if $showSearchButton}
+              <button class="workspace-search" type="button" on:click={() => { if ($route.page === "platform" && $route.platformName === "Steam" && $steamPageTab === "games") focusSteamGamesSearch(); else openSearchOverlay(); }}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+                {$t("Context_Search")}
+              </button>
+            {/if}
           {#if $route.page === "platform" && $route.platformName === "Steam"}
             <div class="workspace-tabs" role="group" aria-label={$t("Shell_View")}>
               <button type="button" aria-pressed={$steamPageTab === "switcher"} on:click={() => steamPageTab.set("switcher")}>{$t("Shell_Accounts")}</button>

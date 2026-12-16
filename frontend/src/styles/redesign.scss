@@ -185,6 +185,17 @@ button.sidebar__link {
   gap: 12px;
 }
 
+.workspace-heading__logo {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 10px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--accent) 28%, transparent));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 .workspace-navigation {
   display: flex;
   flex: 0 0 auto;
@@ -483,10 +494,10 @@ button.workspace-search {
   background: var(--shell-raised);
   border-color: var(--shell-line);
 }
-.container .actionbar__actions > :is(.actionbar__filter, .actionbar__platform-settings, .actionbar__help) {
+.container .actionbar__actions > :is(.actionbar__filter, .actionbar__platform-settings, .actionbar__app-settings, .actionbar__manage, .actionbar__help) {
   color: var(--shell-muted);
 }
-.container .actionbar__actions > :is(.actionbar__filter, .actionbar__platform-settings, .actionbar__help):hover:not(:disabled) {
+.container .actionbar__actions > :is(.actionbar__filter, .actionbar__platform-settings, .actionbar__app-settings, .actionbar__manage, .actionbar__help):hover:not(:disabled) {
   color: var(--whiteSecondary);
 }
 .container .actionbar__login {

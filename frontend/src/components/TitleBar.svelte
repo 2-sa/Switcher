@@ -1,8 +1,6 @@
 <script lang="ts">
-    import { route } from '../stores/nav'
     import { t } from "../stores/i18n";
     import { onMount } from 'svelte'
-    import { appBarTitle } from '../stores/nav'
     import { Events, Window } from "@wailsio/runtime";
     import { gameMode } from '../stores/osCapabilities'
 
@@ -44,24 +42,7 @@
         }
     })
 
-    $: titleLabel = (() => {
-        if ($route.page === "manage-platforms") {
-            return $t("Title_Platforms_Settings")
-        }
-        if ($route.page === "preview-css") {
-            return $t("Title_Settings_TestCss")
-        }
-        if ($route.page === "settings") {
-            return $t("Title_Settings")
-        }
-        if ($route.page === "platform-settings") {
-            return $t("Title_Template_Settings", { platformName: $route.platformName })
-        }
-        if ($route.page === "platform") {
-            return $t("Title_AccountsList", { platform: $route.platformName })
-        }
-        return $appBarTitle
-    })()
+    const titleLabel = "BearSwitcher"
 
 </script>
 

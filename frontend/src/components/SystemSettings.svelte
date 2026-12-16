@@ -16,7 +16,8 @@
     setStreamerMode,
     streamerState,
   } from "../stores/streamerMode";
-  import { openConfirm, openFeedbackModal, openPasswordSetupModal, openPrompt } from "../stores/modal";
+  import { openAlertNoButton, openConfirm, openFeedbackModal, openPasswordSetupModal, openPrompt } from "../stores/modal";
+  import HelpAboutModalBody from "./modals/HelpAboutModalBody.svelte";
   import { animationsEnabled, loadAnimationsEnabled } from "../stores/animationSettings";
   import SettingsGroup from "./settings/SettingsGroup.svelte";
   import SettingsToggle from "./settings/SettingsToggle.svelte";
@@ -858,6 +859,14 @@
     <button type="button" class="btnicontext" on:click={() => void openFeedbackModal({ mode: "suggestion" })}>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c-4.2 0-7.5 3.3-7.5 7.3 0 2.5 1.3 4.3 2.4 5.6.6.7 1 1.3 1.2 1.9h7.8c.2-.6.6-1.2 1.2-1.9 1.1-1.3 2.4-3.1 2.4-5.6 0-4-3.3-7.3-7.5-7.3zM8.2 18.2h7.6v2.4H8.2v-2.4zm1 3.6h5.6c-.6 1.3-1.6 2.2-2.8 2.2s-2.2-.9-2.8-2.2z"/></svg>
       {$t("Settings_SuggestFeature")}
+    </button>
+    <button
+      type="button"
+      class="btnicontext"
+      on:click={() => void openAlertNoButton({ title: $t("Modal_Title_Info"), bodyComponent: HelpAboutModalBody })}
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" aria-hidden="true"><path d="M202.021 0C122.202 0 70.503 32.703 29.914 91.026c-7.363 10.58-5.093 25.086 5.178 32.874l43.138 32.709c10.373 7.865 25.132 6.026 33.253-4.148 25.049-31.381 43.63-49.449 82.757-49.449 30.764 0 68.816 19.799 68.816 49.631 0 22.552-18.617 34.134-48.993 51.164-35.423 19.86-82.299 44.576-82.299 106.405V320c0 13.255 10.745 24 24 24h72.471c13.255 0 24-10.745 24-24v-5.773c0-42.86 125.268-44.645 125.268-160.627C377.504 66.256 286.902 0 202.021 0zM192 373.459c-38.196 0-69.271 31.075-69.271 69.271 0 38.195 31.075 69.27 69.271 69.27s69.271-31.075 69.271-69.271-31.075-69.27-69.271-69.27z"/></svg>
+      {$t("Tooltip_Info")}
     </button>
   </SettingsField>
 </SettingsGroup>
