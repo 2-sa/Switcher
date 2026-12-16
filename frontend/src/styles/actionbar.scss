@@ -21,12 +21,55 @@
   }
 
   button:not(.btnicontext) {
-    padding: 4.5px;
+    padding: 0;
+  }
+
+  button.square {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 36px;
+    block-size: 36px;
+
+    svg {
+      inline-size: 1.05rem;
+      block-size: 1.05rem;
+      height: 1.05rem;
+      fill: currentColor;
+    }
   }
 }
 
 .actionbar__login {
-  padding: 0.25em 3em 0.25em 3.9em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.25em 1.35em;
+
+  svg {
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+    height: 0.9rem;
+    margin: 0;
+  }
+}
+
+[dir="rtl"] .actionbar__login svg {
+  transform: scaleX(-1);
+}
+
+.actionbar__divider {
+  inline-size: 1px;
+  block-size: 20px;
+  margin-inline: 4px;
+  flex-shrink: 0;
+  background: var(--shell-line, rgba(255, 255, 255, 0.14));
+}
+
+.actionbar__spacer {
+  flex: 1 1 auto;
+  min-inline-size: 0;
 }
 
 .actionbar__status {

@@ -150,28 +150,44 @@
 <style lang="scss">
   .manage-platforms .platformsCheckboxes {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 8px;
-    margin-block-end: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 10px;
+    margin-block-end: 28px;
   }
   .manage-platforms .form-check {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     min-inline-size: 0;
-    padding: 10px;
+    padding: 11px 12px;
     border: 1px solid var(--shell-line);
-    border-radius: 8px;
+    border-radius: 10px;
     background: var(--shell-raised);
+    transition:
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--accent) 36%, var(--shell-line));
+      background: var(--shell-hover, var(--shell-raised));
+    }
+
+    &:has(input:checked) {
+      border-color: color-mix(in srgb, var(--accent) 32%, var(--shell-line));
+      background: color-mix(in srgb, var(--accent) 7%, var(--shell-raised));
+    }
   }
   .manage-platforms .form-check label:last-child {
     flex: 1;
     min-inline-size: 0;
+    font-size: 14px;
+    font-weight: 500;
     overflow-wrap: anywhere;
     cursor: pointer;
   }
   .settings-err {
     color: var(--red);
-    padding: 0.5rem;
+    font-size: 13px;
+    padding: 0.5rem 0;
   }
 </style>

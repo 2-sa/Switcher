@@ -232,7 +232,16 @@
     }
     return flatPrimary.length + flatCategory.length + i;
   }
+  function onWindowKeydown(e: KeyboardEvent): void {
+    if (!open) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      dispatch("close");
+    }
+  }
 </script>
+
+<svelte:window on:keydown={onWindowKeydown} />
 
 {#if open}
   <!-- svelte-ignore a11y-click-events-have-key-events -->
@@ -256,24 +265,40 @@
       <label id={searchInputLabelId} class="searchOverlay_srOnly" for="searchOverlay_input">
         {placeholder || $t("Context_Search")}
       </label>
-      <input
-        id="searchOverlay_input"
-        bind:this={inputEl}
-        bind:value={query}
-        type="text"
-        class="searchOverlay_searchInput"
-        placeholder={placeholder || $t("Context_Search")}
-        role="combobox"
-        aria-labelledby={searchInputLabelId}
-        aria-controls={searchResultsId}
-        aria-expanded={hasResults}
-        aria-haspopup="listbox"
-        aria-autocomplete="list"
-        aria-activedescendant={activeDescendantId}
-        spellcheck="false"
-        autocomplete="off"
-        on:keydown={onInputKeydown}
-      />
+      <div class="searchOverlay_header">
+        <svg class="searchOverlay_searchIcon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 5 5" />
+        </svg>
+        <input
+          id="searchOverlay_input"
+          bind:this={inputEl}
+          bind:value={query}
+          type="text"
+          class="searchOverlay_searchInput"
+          placeholder={placeholder || $t("Context_Search")}
+          role="combobox"
+          aria-labelledby={searchInputLabelId}
+          aria-controls={searchResultsId}
+          aria-expanded={hasResults}
+          aria-haspopup="listbox"
+          aria-autocomplete="list"
+          aria-activedescendant={activeDescendantId}
+          spellcheck="false"
+          autocomplete="off"
+          on:keydown={onInputKeydown}
+        />
+        <button
+          type="button"
+          class="searchOverlay_closeBtn"
+          aria-label={$t("Button_Close")}
+          on:click={onOverlayClick}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
       <div id={searchStatusId} class="searchOverlay_srOnly" aria-live="polite">
         {selectedAnnouncement}
       </div>

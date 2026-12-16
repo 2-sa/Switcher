@@ -54,15 +54,26 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-block-size: 38px;
+    min-block-size: 36px;
     margin: 0;
-    padding: 6px 10px;
-    border: 1px solid var(--shell-line);
-    border-radius: 8px;
-    background: var(--shell-raised);
-    color: var(--whiteSecondary);
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--shell-muted);
     font: inherit;
+    font-weight: 550;
     cursor: pointer;
+    transition:
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button.workspace-back:hover:not(:disabled) {
+    background: var(--shell-raised);
+    border-color: var(--shell-line);
+    color: var(--whiteSecondary);
   }
 
   button.workspace-back:disabled {

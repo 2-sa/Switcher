@@ -580,19 +580,6 @@
               <img src="/img/platform/Steam.svg" alt="" draggable="false" />
             </button>
           </div>
-          <button type="button" id="btnAddNew" class="btnicontext actionbar__add" aria-label={$t("Button_AddNew")}>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true"
-              ><path
-                d="M416 208H272V64c0-17.67-14.33-32-32-32h-32c-17.67 0-32 14.33-32 32v144H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h144v144c0 17.67 14.33 32 32 32h32c17.67 0 32-14.33 32-32V304h144c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z"
-              /></svg
-            >{$t("Button_AddNew")}</button
-          >
-          <button type="button" class="btnicontext actionbar__save" aria-label={$t("Button_SaveCurrent")}>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true">
-              <path d="M64 32h288l96 96v352H0V32zm32 64v96h224V96zm0 224v160h256V320z" />
-            </svg>
-            {$t("Button_SaveCurrent")}
-          </button>
           <button type="button" class="btnicontext actionbar__login" aria-label={$t("Button_Login")}>
             {$t("Button_Login")}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
               <path
@@ -600,6 +587,19 @@
               /></svg
             >
           </button>
+          <button type="button" id="btnAddNew" class="square actionbar__add" aria-label={$t("Button_AddNew")}>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true"
+              ><path
+                d="M416 208H272V64c0-17.67-14.33-32-32-32h-32c-17.67 0-32 14.33-32 32v144H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h144v144c0 17.67 14.33 32 32 32h32c17.67 0 32-14.33 32-32V304h144c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z"
+              /></svg
+            ></button
+          >
+          <button type="button" class="square actionbar__save" aria-label={$t("Button_SaveCurrent")}>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true">
+              <path d="M64 32h288l96 96v352H0V32zm32 64v96h224V96zm0 224v160h256V320z" />
+            </svg>
+          </button>
+          <span class="actionbar__spacer" aria-hidden="true"></span>
           <button type="button" class="square actionbar__filter" aria-label={$t("Filter_Menu")}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
               <path d="M0 32h512L320 240v192l-128 48V240z" />

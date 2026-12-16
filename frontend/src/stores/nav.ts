@@ -108,11 +108,13 @@ let syncing = false;
 function replaceCurrentHistoryRoute(next: Route): void {
   syncing = true;
   try {
-    const url = serializeRoute(next);
-    const st = window.history.state as { idx?: unknown } | null;
-    const idx =
-      typeof st?.idx === "number" && Number.isFinite(st.idx) ? st.idx : historyIndex;
-    window.history.replaceState({ idx }, "", url);
+    if (typeof window !== "undefined") {
+      const url = serializeRoute(next);
+      const st = window.history.state as { idx?: unknown } | null;
+      const idx =
+        typeof st?.idx === "number" && Number.isFinite(st.idx) ? st.idx : historyIndex;
+      window.history.replaceState({ idx }, "", url);
+    }
     navDirection.set(-1);
     route.set(next);
   } finally {
@@ -189,20 +191,8 @@ export function applyNavigateJSON(json: string): void {
   }
 }
 
-function canNavigateBack(): boolean {
-  return historyIndex > 0;
-}
-
 function canNavigateForward(): boolean {
   return historyIndex < historyMaxIndex;
-}
-
-function navigateBack(): boolean {
-  if (!canNavigateBack()) {
-    return false;
-  }
-  history.back();
-  return true;
 }
 
 export function navigateForward(): boolean {
@@ -213,19 +203,27 @@ export function navigateForward(): boolean {
   return true;
 }
 
+/** Logical parent route for hierarchical back navigation (never replays visited sibling pages). */
+export function parentRouteFor(r: Route): Route {
+  switch (r.page) {
+    case "platform-settings":
+      return { page: "platform", platformName: r.platformName };
+    case "preview-css":
+      return { page: "settings" };
+    case "steam-advanced-clearing":
+    case "steam-server-picker":
+      return { page: "platform-settings", platformName: "Steam" };
+    case "steam-confirmations":
+      return { page: "platform", platformName: "Steam" };
+    default:
+      return { page: "home" };
+  }
+}
+
 export function navigateBackLikeButton(): void {
   const r = get(route);
   if (r.page === "home") {
     return;
   }
-  if (historyIndex > 0) {
-    history.back();
-    return;
-  }
-  if (typeof window !== "undefined" && window.history.length > 1) {
-    history.back();
-    return;
-  }
-  const prev = get(previousPage);
-  replaceCurrentHistoryRoute(prev ?? { page: "home" });
+  replaceCurrentHistoryRoute(parentRouteFor(r));
 }

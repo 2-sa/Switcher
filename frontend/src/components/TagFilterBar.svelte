@@ -34,39 +34,29 @@
   .tag-filter-bar {
     display: flex;
     align-items: center;
+    gap: 8px;
     width: 100%;
-    margin: 0 0 0.5rem;
-    padding: 0.4rem 0.5rem;
-    border: 0px solid transparent;
-    /* Opaque, not a scrim: `--backdrop-dark-20` is rgba(0,0,0,0.2) in all 22
-       themes, so it leaves the bar a shade of whatever is behind it, 1.69:1 on
-       the WinVista theme and at the mercy of the wallpaper on the themes that
-       ship one. `--surface-row-dark` is the pairing
-       `.acc_list_actionbar` uses for the other bar in this list, opaque in all 22
-       themes, worst case 5.17:1 under `--whiteSecondary`. */
-    background: var(--surface-row-dark);
+    margin: 0 0 0.75rem;
+    padding: 8px 12px;
+    border: 1px solid var(--shell-line, transparent);
+    border-radius: 9px;
+    background: var(--shell-raised, var(--surface-row-dark));
     color: var(--whiteSecondary);
     font: inherit;
     cursor: pointer;
     box-sizing: border-box;
-    /* The Windows themes bevel every `button`; this bar is a band in a list, not
-       a control to press, so it declines the bevel. */
     box-shadow: none;
     transition:
-      box-shadow var(--dur-fast) var(--ease-out),
-      filter var(--dur-fast) var(--ease-out);
+      border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* An accent ring rather than a fill change: a fill has to move in a
-       different direction on light themes than on dark ones, and the accent is
-       the one colour every theme guarantees will read against its own surfaces.
-       Inset, so neither state costs a pixel of layout shift. */
     &:hover:not(:disabled) {
-      box-shadow: inset 0 0 0 1px var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--shell-line, transparent));
+      background: var(--shell-selected, var(--surface-row-dark));
     }
 
     &:active:not(:disabled) {
-      box-shadow: inset 0 0 0 1px var(--accent);
-      filter: brightness(0.92);
+      border-color: var(--accent);
     }
   }
 
@@ -77,13 +67,14 @@
 
   .tag-filter-bar__label {
     flex: 1;
-    text-align: center;
-    font-size: 0.85rem;
+    text-align: start;
+    font-size: 13px;
+    font-weight: 500;
   }
 
   .tag-filter-bar__icon {
     display: flex;
     flex-shrink: 0;
-    opacity: 0.85;
+    color: var(--shell-muted, currentColor);
   }
 </style>

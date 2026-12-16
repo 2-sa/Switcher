@@ -1,43 +1,41 @@
 /*
-    Switcher Slate (Default) theme
-    - Created by TroubleChute
-
-    This file is temporarily here before theming is implemented properly.
+    Bear Obsidian (Default) theme
+    - Tailored to the BearSwitcher brand identity
 */
 :root {
-    --code: #222833;
-    --code-background: #191d25;
-    --slightly-darker-code-background: hsl(208, 25%, 6%);
-    --darker-code-background: #15181e;
-    --even-darker-code-background: #14171d;
-    --shadow: 0 4px 10px -6px #010101;
-    --black: #21222c;
-    --blackSecondary: #414558;
-    --blackTernary: #aab5c5;
-    --blackLight: hsla(230,15%,15%,5%);
-    --white: #edf1f7;
-    --whiteSecondary: #edf1f7;
-    --whiteLight: hsla(60,30%,96%,5%);
-    --cyan: #80ffea;
-    --cyanSecondary: #ccfff6;
-    --cyanLight: hsla(170,100%,75%,5%);
-    --green: #8aff80;
-    --greenSecondary: #d0ffcc;
-    --greenLight: hsla(115,100%,75%,5%);
-    --orange: #ffca80;
-    --orangeSecondary: #ffeacc;
-    --orangeLight: hsla(35,100%,75%,5%);
-    --pink: #ff80bf;
-    --pinkSecondary: #ffcce6;
-    --pinkLight: hsla(330,100%,75%,5%);
-    --purple: #9580ff;
-    --purpleSecondary: #d5ccff;
-    --purpleLight: hsl(250,100%,75%,5%);
-    --red: #ff9580;
-    --redSecondary: #ffd5cc;
-    --redLight: hsla(10,100%,75%,5%);
-    --yellow: #ffff80;
-    --yellowSecondary: #ffc;
+    --code: #1b212c;
+    --code-background: #151921;
+    --slightly-darker-code-background: #0d1015;
+    --darker-code-background: #11141b;
+    --even-darker-code-background: #0c0f14;
+    --shadow: 0 4px 12px -6px #010205;
+    --black: #161b24;
+    --blackSecondary: #2a3446;
+    --blackTernary: #98a7be;
+    --blackLight: hsla(220, 22%, 14%, 5%);
+    --white: #eef4fc;
+    --whiteSecondary: #eef4fc;
+    --whiteLight: hsla(214, 60%, 96%, 5%);
+    --cyan: #7dd3fc;
+    --cyanSecondary: #bae6fd;
+    --cyanLight: hsla(199, 95%, 74%, 5%);
+    --green: #4ade80;
+    --greenSecondary: #bbf7d0;
+    --greenLight: hsla(142, 69%, 58%, 5%);
+    --orange: #fbbf24;
+    --orangeSecondary: #fde68a;
+    --orangeLight: hsla(43, 96%, 56%, 5%);
+    --pink: #f472b6;
+    --pinkSecondary: #fbcfe8;
+    --pinkLight: hsla(330, 86%, 70%, 5%);
+    --purple: #818cf8;
+    --purpleSecondary: #c7d2fe;
+    --purpleLight: hsla(234, 89%, 74%, 5%);
+    --red: #f87171;
+    --redSecondary: #fecaca;
+    --redLight: hsla(0, 91%, 71%, 5%);
+    --yellow: #facc15;
+    --yellowSecondary: #fef08a;
     --gradientDegree: 135deg;
     --purple-cyan: linear-gradient(var(--gradientDegree),var(--purple) 0%,var(--cyan) 100%);
     --yellow-pink: linear-gradient(var(--gradientDegree),var(--yellow) 0%,var(--pink) 100%);
@@ -47,21 +45,21 @@
 
     // All these extra accent steps and redefinitions are required for Windows accent options
     // Elements that use these will be set by either Windows Accent or Theme
-    --accent: #8baef2; /* Must be HEX */
-    --accentHS: 220, 80%; /* "H, S%" from accent as HSL */
-    --accentL: 75%; /* "L" from accent HSL */
-    --accentInt: 139, 174, 242;
-    --border-bar-bg: var(--code);
+    --accent: #5ea2ff; /* Must be HEX */
+    --accentHS: 215, 100%; /* "H, S%" from accent as HSL */
+    --accentL: 68%; /* "L" from accent HSL */
+    --accentInt: 94, 162, 255;
+    --border-bar-bg: #12161e;
     --border-bar-size: 1px;
-    --program-bg: #15181e;
-    --mainContentBackground: #15181e;
-    --footer-bg: #191d25;
-    --scrollbar-track-bg: #1E2934;
-    --button-bg: #2a3342;
-    --button-bg-hover: #354157;
+    --program-bg: #101318;
+    --mainContentBackground: #101318;
+    --footer-bg: #151921;
+    --scrollbar-track-bg: #151a24;
+    --button-bg: #202837;
+    --button-bg-hover: #283347;
     --tooltip-bg: var(--even-darker-code-background);
     --main-padding: .75rem;
-    --document-canvas-bg: #15181e;
+    --document-canvas-bg: #101318;
 
     --pure-black: #000;
     --shadow-color-heavy: rgba(0, 0, 0, 0.84);
@@ -96,14 +94,14 @@
     --text-dim-gray: #6b6a6a;
     /* Settings notes and hints use this, so it is body text and owes the reader
        4.5:1. */
-    --text-body-muted: #aab5c5;
-    --tag-default-bg: #555555;
+    --text-body-muted: #98a7be;
+    --tag-default-bg: #364152;
     --surface-glass-06-15: linear-gradient(145deg, var(--overlay-white-08), rgba(0, 0, 0, 0.15));
-    --surface-row-dark: #252a2e;
-    --surface-steam-popover: #1b2838;
+    --surface-row-dark: #191f2a;
+    --surface-steam-popover: #16202e;
     --surface-context-submenu: var(--code);
-    --surface-context-row: #1B2737;
-    --surface-search-result: rgba(50, 50, 50, 0.7);
+    --surface-context-row: #1f2a3c;
+    --surface-search-result: rgba(27, 33, 44, 0.82);
 
     /* Sheet that lifts page content off a wallpaper. The tint follows the theme's
        own panel colour, so a light theme veils with light and a dark one with
@@ -115,28 +113,28 @@
     --page-surface-blur: 18px;
     --page-surface-saturate: 1.15;
 
-    --text-on-bright-bg: var(--pure-black);
+    --text-on-bright-bg: #090d14;
     --context-menu-hotkey: #402B00;
-    --form-checkbox-border: #6272a4;
-    --input-number-border: #888888;
-    --preview-control-border: #a7abbe;
+    --form-checkbox-border: #4b5d7a;
+    --input-number-border: #556580;
+    --preview-control-border: #8fa0b8;
     --window-close-hover: #d51426;
-    --window-control-hover-bg: #3b4853;
+    --window-control-hover-bg: #252f40;
     --error-text-soft: #ffb4b4;
     --error-bg-dim: rgba(60, 20, 20, 0.45);
     --error-bg-hover: rgba(80, 28, 28, 0.65);
     --error-border-soft: rgba(255, 140, 140, 0.45);
-    --success-solid: #009900;
-    --error-solid: #ff0000;
-    --success-soft-bg: #00990022;
-    --error-soft-bg: #ff000033;
-    --overlay-panel-bg: #222833;
-    --overlay-scrim-deep: rgba(8, 12, 22, 0.72);
+    --success-solid: #16a34a;
+    --error-solid: #ef4444;
+    --success-soft-bg: #16a34a22;
+    --error-soft-bg: #ef444433;
+    --overlay-panel-bg: #1b212c;
+    --overlay-scrim-deep: rgba(6, 9, 16, 0.76);
 
     /* RGB tuples for tinted shadows / glows (match --green / --orange / --red) */
-    --greenInt: 138, 255, 128;
-    --orangeInt: 255, 202, 128;
-    --redInt: 255, 149, 128;
+    --greenInt: 74, 222, 128;
+    --orangeInt: 251, 191, 36;
+    --redInt: 248, 113, 113;
 
     /* Accent-derived (user theme colour + brightness) */
     --accent-border-deep: hsl(var(--accentHS), 100%, 9%);

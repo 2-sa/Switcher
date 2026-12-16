@@ -112,19 +112,20 @@
         user-select: none;
         z-index: 5;
         background: var(--border-bar-bg);
+        border-block-end: 1px solid var(--shell-line, rgba(255, 255, 255, 0.08));
         position: relative;
-        height: 32px;
-        min-height: 32px;
+        height: 34px;
+        min-height: 34px;
         width: 100%;
         -webkit-app-region: drag;
-        color: var(--whiteSecondary);
+        color: var(--shell-muted, var(--whiteSecondary));
         grid-column: 1;
         display: flex;
         justify-content: flex-end;
         align-items: center;
         overflow: hidden;
-        font-family: "Segoe UI", sans-serif;
-        font-size: 12px;
+        font-family: inherit;
+        font-size: 13px;
         font-weight: 500;
     }
     .title-drag {
@@ -137,6 +138,7 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         pointer-events: none;
+        letter-spacing: -0.01em;
     }
     .window-controls {
         --wails-draggable: no-drag;
@@ -161,6 +163,10 @@
         align-items: center;
         width: 46px;
         height: 100%;
+        color: var(--whiteSecondary);
+        transition:
+            background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+            color 140ms cubic-bezier(0.22, 1, 0.36, 1);
 
         &:hover {
             background: var(--window-control-hover-bg);

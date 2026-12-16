@@ -5,7 +5,7 @@ vi.mock("../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js",
   GetStartup: vi.fn(),
 }));
 
-import { previousPage, route } from "./nav";
+import { navDirection, navigateBackLikeButton, previousPage, route } from "./nav";
 
 /**
  * These guard the Svelte 5 remount loop: pages set their own route on mount,
@@ -103,5 +103,34 @@ describe("previousPage store", () => {
 
     previousPage.set(null);
     expect(get(previousPage)).toBeNull();
+  });
+});
+
+describe("navigateBackLikeButton", () => {
+  beforeEach(() => {
+    route.set({ page: "home" });
+  });
+
+  it("returns directly to home after visiting multiple platforms", () => {
+    route.set({ page: "platform", platformName: "Steam" });
+    route.set({ page: "platform", platformName: "Riot Games" });
+    route.set({ page: "platform", platformName: "Roblox" });
+
+    navigateBackLikeButton();
+
+    expect(get(route)).toEqual({ page: "home" });
+    expect(get(navDirection)).toBe(-1);
+  });
+
+  it("returns from platform settings to its platform, then directly to home", () => {
+    route.set({ page: "platform", platformName: "Steam" });
+    route.set({ page: "platform", platformName: "Riot Games" });
+    route.set({ page: "platform-settings", platformName: "Riot Games" });
+
+    navigateBackLikeButton();
+    expect(get(route)).toEqual({ page: "platform", platformName: "Riot Games" });
+
+    navigateBackLikeButton();
+    expect(get(route)).toEqual({ page: "home" });
   });
 });
