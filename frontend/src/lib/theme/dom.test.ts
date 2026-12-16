@@ -178,7 +178,7 @@ describe("Windows accent live updates", () => {
     const { resolveThemeAccent } = persistence;
     const { currentThemeAccentKey, currentThemeCustomAccentColor, currentThemeId, currentWindowsThemeAccentColor } =
       stores;
-    const { DEFAULT_THEME_ID, WINDOWS_THEME_ACCENT_KEY } = types;
+    const { DEFAULT_THEME_ID, DEFAULT_THEME_OPTION, WINDOWS_THEME_ACCENT_KEY } = types;
 
     currentThemeId.set(DEFAULT_THEME_ID);
     currentThemeAccentKey.set("");
@@ -186,7 +186,7 @@ describe("Windows accent live updates", () => {
     currentWindowsThemeAccentColor.set("");
 
     applyResolvedAccent(DEFAULT_THEME_ID, WINDOWS_THEME_ACCENT_KEY, "");
-    expect(cssVar(getAccentOverlayCss(), "--accent")).toBe("#8baef2");
+    expect(cssVar(getAccentOverlayCss(), "--accent")).toBe(DEFAULT_THEME_OPTION.defaultAccentColor);
 
     ensureWindowsAccentSubscription();
     ensureWindowsAccentSubscription();
