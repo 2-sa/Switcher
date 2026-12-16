@@ -266,9 +266,10 @@ button.workspace-search {
 }
 
 .container .platform_list {
-  justify-content: flex-start;
-  gap: 14px;
-  padding: 4px;
+  justify-content: center;
+  align-content: safe center;
+  gap: 18px;
+  padding: 16px 8px;
 }
 
 .container .platform_list_item {
