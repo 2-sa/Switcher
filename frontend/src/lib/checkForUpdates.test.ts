@@ -5,6 +5,7 @@ import { pushToast } from "../stores/toast";
 
 vi.mock("../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js", () => ({
   CheckForUpdatesManually: vi.fn(),
+  CheckForUpdatesAndInstall: vi.fn(),
 }));
 vi.mock("../stores/toast", () => ({ pushToast: vi.fn() }));
 vi.mock("../stores/i18n", () => ({
@@ -34,4 +35,11 @@ it("allows another update check after a connection failure", async () => {
   expect(pushToast).toHaveBeenLastCalledWith(expect.objectContaining({
     type: "success", message: "Toast_UpToDate",
   }));
+});
+
+it("starts installing immediately in one click when an update is available", async () => {
+  vi.mocked(PlatformService.CheckForUpdatesManually).mockResolvedValue("available");
+  vi.mocked(PlatformService.CheckForUpdatesAndInstall).mockResolvedValue(undefined);
+  await checkForUpdatesManually();
+  expect(PlatformService.CheckForUpdatesAndInstall).toHaveBeenCalledTimes(1);
 });

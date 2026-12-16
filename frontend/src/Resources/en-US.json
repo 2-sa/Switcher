@@ -1120,6 +1120,9 @@
   "CLI_Swap": "Swap",
   "CLI_Logout": "Logout",
   "Updater_Checking": "Checking for updates",
+  "Updater_Downloading": "Downloading update…",
+  "Updater_Verifying": "Verifying update…",
+  "Updater_Installing": "Installing update and restarting…",
   "Online": "Online",
   "Offline": "Offline",
   "Invisible": "Invisible",
@@ -1288,7 +1291,7 @@
   "ServerPicker_LoadFailed": "Could not load the server list",
   "ServerPicker_PingFailed": "Could not ping the servers",
   "ServerPicker_ApplyFailed": "Could not change the server",
-  "Settings_LocalStatsOnly": "Local statistics are optional. This fork does not send usage statistics or crash logs to the original developer.",
+  "Settings_LocalStatsOnly": "Local statistics are optional and stay on your device.",
   "Feedback_ForkPrivacy": "Open the fork’s GitHub issues page to report a problem or suggest a change. The application will not attach account data or logs automatically.",
   "Feedback_OpenFork": "Open issue tracker"
 }

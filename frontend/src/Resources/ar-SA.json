@@ -1024,6 +1024,9 @@
   "CLI_Swap": "تبديل",
   "CLI_Logout": "تسجيل الخروج",
   "Updater_Checking": "التحقق من وجود تحديثات",
+  "Updater_Downloading": "جاري تنزيل التحديث…",
+  "Updater_Verifying": "جاري التحقق من التحديث…",
+  "Updater_Installing": "جاري تثبيت التحديث وإعادة التشغيل…",
   "Online": "اون لاين",
   "Offline": "غير متصل",
   "Invisible": "غير مرئي",
@@ -1192,7 +1195,7 @@
   "ServerPicker_LoadFailed": "تعذّر تحميل قائمة الخوادم",
   "ServerPicker_PingFailed": "تعذّر عمل بينغ للخوادم",
   "ServerPicker_ApplyFailed": "تعذّر تغيير الخادم",
-  "Settings_LocalStatsOnly": "الإحصاءات المحلية اختيارية. لا ترسل هذه النسخة إحصاءات الاستخدام أو سجلات الأعطال إلى المطور الأصلي.",
+  "Settings_LocalStatsOnly": "الإحصاءات المحلية اختيارية وتُحفظ على جهازك فقط.",
   "Feedback_ForkPrivacy": "لإرسال بلاغ أو اقتراح، افتح صفحة الفورك في GitHub. لن يُرفق البرنامج بيانات الحسابات أو سجلات التشغيل تلقائيًا.",
   "Feedback_OpenFork": "فتح صفحة البلاغات"
 }

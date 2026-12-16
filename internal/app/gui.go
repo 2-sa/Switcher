@@ -32,7 +32,6 @@ import (
 	"TcNo-Acc-Switcher/internal/streamer"
 	"TcNo-Acc-Switcher/internal/tray"
 	"TcNo-Acc-Switcher/internal/updatecheck"
-	"TcNo-Acc-Switcher/internal/updatertheme"
 	"TcNo-Acc-Switcher/internal/winutil"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -256,14 +255,12 @@ func RunGUI(params RunGUIParams) {
 		if err != nil {
 			wailsApp.Logger.Error("updater: provider", "error", err)
 		} else {
-			updaterWindow := updatertheme.NewBuiltinWindow()
-			updatertheme.SetWindow(updaterWindow)
 			wailsApp.Updater = updater.New(newUpdateHost(wailsApp))
 			if err := wailsApp.Updater.Init(updater.Config{
 				CurrentVersion: currentVersion,
 				Providers:      []updater.Provider{gh},
 				PublicKey:      updatecheck.NormalizePublicKey(params.UpdaterPublicKey),
-				Window:         updaterWindow,
+				Window:         updater.WindowNone,
 			}); err != nil {
 				wailsApp.Logger.Error("updater: init", "error", err)
 			} else {

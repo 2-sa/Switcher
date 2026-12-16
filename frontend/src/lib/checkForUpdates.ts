@@ -5,6 +5,7 @@ import { pushToast } from "../stores/toast";
 import { formatToastWithError } from "./formatWailsError";
 
 let checking = false;
+let installing = false;
 
 export function formatAppVersion(version: string): string {
   const trimmed = version.trim();
@@ -14,8 +15,26 @@ export function formatAppVersion(version: string): string {
   return trimmed.startsWith("v") ? trimmed : `v${trimmed}`;
 }
 
+export async function installUpdateNow(): Promise<void> {
+  if (installing) {
+    return;
+  }
+  installing = true;
+  try {
+    await PlatformService.CheckForUpdatesAndInstall();
+  } catch (e) {
+    pushToast({
+      type: "error",
+      message: formatToastWithError(get(t)("Toast_FailedUpdateCheck"), e),
+      duration: 8000,
+    });
+  } finally {
+    installing = false;
+  }
+}
+
 export async function checkForUpdatesManually(): Promise<void> {
-  if (checking) {
+  if (checking || installing) {
     return;
   }
   checking = true;
@@ -44,6 +63,8 @@ export async function checkForUpdatesManually(): Promise<void> {
         message: get(t)("Toast_UpToDate"),
         duration: 5000,
       });
+    } else if (result === "available") {
+      await installUpdateNow();
     }
   } catch (e) {
     pushToast({
