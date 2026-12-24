@@ -9,6 +9,7 @@ describe("shared platform artwork", () => {
     ["Spotify (xyz)", "Spotify"],
     ["Discord (Flatpak)", "Discord"],
     ["OBS Studio (AppImage)", "OBS Studio"],
+    ["Muse", "Muse"],
   ])("resolves %s to the bundled %s logo", (variant, base) => {
     const src = `/img/platform/${encodeURIComponent(base)}.svg`;
     expect(platformIconSrc(variant)).toBe(src);

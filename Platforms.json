@@ -770,9 +770,42 @@
       },
       "UniqueIdFile": "%LocalAppData%\\Packages\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0\\LocalState\\Spotify\\prefs",
       "UniqueIdRegex": "autologin.username=\"(.*)\""
+    },
+    "Muse": {
+      "Identifiers": [ "muse", "museai" ],
+      "ExeLocationDefault": "C:\\Windows\\explorer.exe",
+      "GetPathFromShortcutNamed": "Muse",
+      "ExeExtraArgs": "shell:AppsFolder\\Facebook.Muse_8xx8rvfyw5nnt!App",
+      "ExesToEnd": [ "Muse.Root.exe", "Muse.ChromeHost.exe" ],
+      "PathListToClear": [
+        "SAME_AS_LOGIN_FILES",
+        "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\WebView2\\EBWebView\\WV2Profile_muse-embed",
+        "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\HatchEmbedDurableCache"
+      ],
+      "LoginFiles": {
+        "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\auth\\muse.auth.tokens": "auth\\muse.auth.tokens",
+        "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\auth\\defaults.json": "auth\\defaults.json",
+        "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\auth\\device-id": "auth\\device-id",
+        "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\auth\\metaconfig-switches.json": "auth\\metaconfig-switches.json",
+        "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\auth\\onboarding-funnel.json": "auth\\onboarding-funnel.json",
+        "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\auth\\TcNoAccSwitcher-ID.instance": "auth\\TcNoAccSwitcher-ID.instance"
+      },
+      "AllFilesRequired": false,
+      "ExitBeforeInteract": true,
+      "ExitBeforeSave": true,
+      "Extras": {
+        "ClosingMethod": "TaskKill",
+        "CachePaths": [
+          "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\WebView2\\EBWebView\\WV2Profile_muse-embed",
+          "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\HatchEmbedDurableCache"
+        ],
+        "SearchStartMenuForIcon": true
+      },
+      "UniqueIdFile": "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\auth\\TcNoAccSwitcher-ID.instance",
+      "UniqueIdMethod": "CREATE_ID_FILE"
     }
   },
   "Platform-WIP": {
   },
-  "Version": "4.0.9"
+  "Version": "4.0.10"
 }

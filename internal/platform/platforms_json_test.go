@@ -65,6 +65,34 @@ func TestShippedEpicCredentialSessionCatalogUpgrade(t *testing.T) {
 	}
 }
 
+func TestShippedMuseCatalogDescriptor(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "Platforms.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	version, err := updatecheck.ParsePlatformsJSONVersion(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !updatecheck.IsVersionNewer(version, "4.0.9") {
+		t.Fatalf("catalog version %q will not upgrade existing 4.0.9 installations", version)
+	}
+	d, err := ParseDescriptor(raw, "Muse")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.UniqueIdMethod != "CREATE_ID_FILE" {
+		t.Fatalf("Muse UniqueIdMethod = %q, want CREATE_ID_FILE", d.UniqueIdMethod)
+	}
+	wantArgs := `shell:AppsFolder\Facebook.Muse_8xx8rvfyw5nnt!App`
+	if d.ExeExtraArgs != wantArgs {
+		t.Fatalf("Muse ExeExtraArgs = %q, want %q", d.ExeExtraArgs, wantArgs)
+	}
+	if d.DisabledByDefault {
+		t.Fatal("Muse must not be DisabledByDefault")
+	}
+}
+
 func TestMergePlatformsJSON_addAndReplace(t *testing.T) {
 	t.Parallel()
 	base := []byte(`{"Platforms":{"A":{"x":1},"B":{"y":2}}}`)
