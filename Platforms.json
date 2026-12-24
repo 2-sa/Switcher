@@ -777,11 +777,7 @@
       "GetPathFromShortcutNamed": "Muse",
       "ExeExtraArgs": "shell:AppsFolder\\Facebook.Muse_8xx8rvfyw5nnt!App",
       "ExesToEnd": [ "Muse.Root.exe", "Muse.ChromeHost.exe" ],
-      "PathListToClear": [
-        "SAME_AS_LOGIN_FILES",
-        "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\WebView2\\EBWebView\\WV2Profile_muse-embed",
-        "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\HatchEmbedDurableCache"
-      ],
+      "PathListToClear": [ "SAME_AS_LOGIN_FILES" ],
       "LoginFiles": {
         "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\auth\\muse.auth.tokens": "auth\\muse.auth.tokens",
         "%LocalAppData%\\Packages\\Facebook.Muse_8xx8rvfyw5nnt\\LocalState\\auth\\defaults.json": "auth\\defaults.json",
