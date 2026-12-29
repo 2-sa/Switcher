@@ -9,7 +9,7 @@ import (
 
 func TestGitHubAssetMatcher_explicitWindowsExe(t *testing.T) {
 	assets := []github.ReleaseAsset{
-		{Name: "BearSwitcher-Setup.exe"},
+		{Name: "Switcher-Setup.exe"},
 		{Name: "TcNo-Acc-Switcher.7z"},
 		{Name: "TcNo-Acc-Switcher.exe.sig"},
 		{Name: "TcNo-Acc-Switcher.exe"},

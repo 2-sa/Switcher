@@ -92,7 +92,7 @@ jobs:
       - name: Build Windows application
         run: wails3 task windows:build
 
-      - name: Build and test BearSwitcher installer
+      - name: Build and test Switcher installer
         if: github.event_name == 'workflow_dispatch'
         run: |
           choco upgrade nsis -y --no-progress
@@ -114,7 +114,7 @@ jobs:
           $keyPath = Join-Path $env:RUNNER_TEMP 'fork-updater-key.pem'
           try {
             [System.IO.File]::WriteAllText($keyPath, $env:FORK_UPDATER_KEY, [System.Text.UTF8Encoding]::new($false))
-            $checksums = foreach ($name in @('TcNo-Acc-Switcher.exe', 'BearSwitcher-Setup.exe')) {
+            $checksums = foreach ($name in @('TcNo-Acc-Switcher.exe', 'Switcher-Setup.exe')) {
               $file = Join-Path bin $name
               $signature = go run ./other/sign-release $keyPath $file
               if ($LASTEXITCODE -ne 0) { throw "Signing failed: $name" }
@@ -134,8 +134,8 @@ jobs:
         with:
           name: fork-release
           path: |
-            bin/BearSwitcher-Setup.exe
-            bin/BearSwitcher-Setup.exe.sig
+            bin/Switcher-Setup.exe
+            bin/Switcher-Setup.exe.sig
             bin/TcNo-Acc-Switcher.exe
             bin/TcNo-Acc-Switcher.exe.sig
             bin/SHA256SUMS
@@ -188,19 +188,19 @@ jobs:
             cat > release-notes.md <<EOF
           Windows x64 build from commit $SOURCE_COMMIT.
 
-          ## Install BearSwitcher
+          ## Install Switcher
 
-          Download [BearSwitcher-Setup.exe](https://github.com/2-sa/Switcher/releases/download/$RELEASE_TAG/BearSwitcher-Setup.exe) and follow the installation wizard. The installer supports Arabic and English, adds Start menu shortcuts and Windows uninstall registration, and preserves existing account data.
+          Download [Switcher-Setup.exe](https://github.com/2-sa/Switcher/releases/download/$RELEASE_TAG/Switcher-Setup.exe) and follow the installation wizard. The installer supports Arabic and English, adds Start menu shortcuts and Windows uninstall registration, and preserves existing account data.
 
-          The separate TcNo-Acc-Switcher.exe asset is the payload used by the in-app updater. Use BearSwitcher-Setup.exe for installation.
+          The separate TcNo-Acc-Switcher.exe asset is the payload used by the in-app updater. Use Switcher-Setup.exe for installation.
 
           Update authenticity is protected by an Ed25519 signature, verified before publication. The executable does not have a Windows Authenticode certificate.
 
           Builds made before the fork signing key was introduced require one manual download of this version. Later versions can update through the application.
           EOF
-            gh release create "$RELEASE_TAG" --target "$SOURCE_COMMIT" --draft --title "BearSwitcher $RELEASE_VERSION" --notes-file release-notes.md
+            gh release create "$RELEASE_TAG" --target "$SOURCE_COMMIT" --draft --title "Switcher $RELEASE_VERSION" --notes-file release-notes.md
           fi
-          gh release upload "$RELEASE_TAG" BearSwitcher-Setup.exe BearSwitcher-Setup.exe.sig TcNo-Acc-Switcher.exe TcNo-Acc-Switcher.exe.sig SHA256SUMS --clobber
+          gh release upload "$RELEASE_TAG" Switcher-Setup.exe Switcher-Setup.exe.sig TcNo-Acc-Switcher.exe TcNo-Acc-Switcher.exe.sig SHA256SUMS --clobber
           gh release edit "$RELEASE_TAG" --draft=false
           release_id="$(gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq '.id')"
           gh api --method PATCH "repos/$GH_REPO/releases/$release_id" -f make_latest=legacy > /dev/null

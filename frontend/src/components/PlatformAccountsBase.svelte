@@ -165,7 +165,7 @@
   let hasGameStatsSupport = false;
 
   $: so = $searchOverlayCtrl;
-  $: appBarTitle.set(name || "BearSwitcher");
+  $: appBarTitle.set(name || "Switcher");
   $: isActionBusy = isActionBusyValue;
 
   $: {

@@ -32,10 +32,10 @@
 
 <div class="about-modal">
   <div class="imgDiv">
-    <img width="84" height="84" src="/img/BearSwitcher-Logo.png" draggable="false" alt="BearSwitcher" />
+    <img width="84" height="84" src="/img/BearSwitcher-Logo.png" draggable="false" alt="Switcher" />
   </div>
   <div class="rightContent">
-    <h2>BearSwitcher</h2>
+    <h2>Switcher</h2>
     <div class="linksList">
       <a href={REPO_URL} on:click={(e) => openExternal(REPO_URL, e)}>
         <svg viewBox="0 0 24 24" aria-hidden="true" class="modalIcoGitHub">

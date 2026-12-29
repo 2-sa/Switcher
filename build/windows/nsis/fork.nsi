@@ -12,12 +12,12 @@ Unicode True
 !endif
 
 !define APP_EXE "TcNo-Acc-Switcher.exe"
-!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\BearSwitcher"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Switcher"
 !define WEBVIEW_KEY "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
-Name "BearSwitcher"
-OutFile "..\..\..\bin\BearSwitcher-Setup.exe"
-InstallDir "$LOCALAPPDATA\Programs\BearSwitcher"
+Name "Switcher"
+OutFile "..\..\..\bin\Switcher-Setup.exe"
+InstallDir "$LOCALAPPDATA\Programs\Switcher"
 InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
 RequestExecutionLevel user
 ManifestDPIAware true
@@ -25,8 +25,8 @@ SetCompressor /SOLID lzma
 ShowInstDetails show
 ShowUninstDetails show
 VIProductVersion "${FILE_VERSION}"
-VIAddVersionKey "ProductName" "BearSwitcher"
-VIAddVersionKey "FileDescription" "BearSwitcher Setup"
+VIAddVersionKey "ProductName" "Switcher"
+VIAddVersionKey "FileDescription" "Switcher Setup"
 VIAddVersionKey "FileVersion" "${APP_VERSION}"
 VIAddVersionKey "LegalCopyright" "TroubleChute (Wesley Pyburn) and contributors"
 
@@ -54,10 +54,10 @@ LangString MainFiles ${LANG_ARABIC} "ملفات البرنامج واختصار 
 LangString MainFiles ${LANG_ENGLISH} "Application and Start menu shortcut"
 LangString DesktopShortcut ${LANG_ARABIC} "اختصار سطح المكتب"
 LangString DesktopShortcut ${LANG_ENGLISH} "Desktop shortcut"
-LangString LaunchApp ${LANG_ARABIC} "تشغيل BearSwitcher"
-LangString LaunchApp ${LANG_ENGLISH} "Launch BearSwitcher"
-LangString CloseApp ${LANG_ARABIC} "أغلق BearSwitcher من قائمة أيقونته بجوار الساعة، ثم أعد المحاولة."
-LangString CloseApp ${LANG_ENGLISH} "Exit BearSwitcher from its tray menu, then try again."
+LangString LaunchApp ${LANG_ARABIC} "تشغيل Switcher"
+LangString LaunchApp ${LANG_ENGLISH} "Launch Switcher"
+LangString CloseApp ${LANG_ARABIC} "أغلق Switcher من قائمة أيقونته بجوار الساعة، ثم أعد المحاولة."
+LangString CloseApp ${LANG_ENGLISH} "Exit Switcher from its tray menu, then try again."
 LangString UnsupportedOS ${LANG_ARABIC} "يتطلب البرنامج ويندوز 10 أو أحدث بمعمارية x64."
 LangString UnsupportedOS ${LANG_ENGLISH} "Windows 10 or later on x64 is required."
 LangString RuntimeFailed ${LANG_ARABIC} "تعذر تثبيت WebView2. تحقق من اتصال الإنترنت ثم أعد تشغيل المثبّت."
@@ -123,10 +123,10 @@ Section "$(MainFiles)" MainSection
   File "..\..\..\LICENSE"
   File "..\..\..\OPEN_SOURCE_LICENSES.txt"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateDirectory "$SMPROGRAMS\BearSwitcher"
-  CreateShortcut "$SMPROGRAMS\BearSwitcher\BearSwitcher.lnk" "$INSTDIR\${APP_EXE}"
-  CreateShortcut "$SMPROGRAMS\BearSwitcher\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "BearSwitcher"
+  CreateDirectory "$SMPROGRAMS\Switcher"
+  CreateShortcut "$SMPROGRAMS\Switcher\Switcher.lnk" "$INSTDIR\${APP_EXE}"
+  CreateShortcut "$SMPROGRAMS\Switcher\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "Switcher"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\${APP_EXE}"
@@ -139,7 +139,7 @@ Section "$(MainFiles)" MainSection
 SectionEnd
 
 Section /o "$(DesktopShortcut)" DesktopSection
-  CreateShortcut "$DESKTOP\BearSwitcher.lnk" "$INSTDIR\${APP_EXE}"
+  CreateShortcut "$DESKTOP\Switcher.lnk" "$INSTDIR\${APP_EXE}"
 SectionEnd
 
 Function un.onInit
@@ -153,10 +153,10 @@ Section "Uninstall"
   ; Never remove user data, custom files, or recursively delete an install dir.
   ReadRegStr $0 HKCU "${UNINSTALL_KEY}" "InstallLocation"
   ${If} $0 == $INSTDIR
-    Delete "$SMPROGRAMS\BearSwitcher\BearSwitcher.lnk"
-    Delete "$SMPROGRAMS\BearSwitcher\Uninstall.lnk"
-    RMDir "$SMPROGRAMS\BearSwitcher"
-    Delete "$DESKTOP\BearSwitcher.lnk"
+    Delete "$SMPROGRAMS\Switcher\Switcher.lnk"
+    Delete "$SMPROGRAMS\Switcher\Uninstall.lnk"
+    RMDir "$SMPROGRAMS\Switcher"
+    Delete "$DESKTOP\Switcher.lnk"
     DeleteRegKey HKCU "${UNINSTALL_KEY}"
   ${EndIf}
   Delete "$INSTDIR\${APP_EXE}"

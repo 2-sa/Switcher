@@ -20,10 +20,10 @@ if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notm
 Push-Location $nsisDir
 try {
   & $compiler /INPUTCHARSET UTF8 "/DAPP_VERSION=$Version" "/DFILE_VERSION=$FileVersion" fork.nsi
-  if ($LASTEXITCODE -ne 0) { throw 'BearSwitcher installer compilation failed.' }
+  if ($LASTEXITCODE -ne 0) { throw 'Switcher installer compilation failed.' }
 } finally {
   Pop-Location
 }
-$installer = Join-Path $root 'bin/BearSwitcher-Setup.exe'
+$installer = Join-Path $root 'bin/Switcher-Setup.exe'
 if (-not (Test-Path -LiteralPath $installer)) { throw 'Installer output is missing.' }
 Write-Host "Installer ready: $installer"

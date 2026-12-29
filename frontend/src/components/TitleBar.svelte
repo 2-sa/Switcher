@@ -42,7 +42,7 @@
         }
     })
 
-    const titleLabel = "BearSwitcher"
+    const titleLabel = "Switcher"
 
 </script>
 

@@ -36,7 +36,7 @@
 <nav class="sidebar" aria-label={$t("Shell_Navigation")}>
   <div class="sidebar__brand" dir="ltr">
     <img class="sidebar__logo" src="/img/BearSwitcher-Logo.png" alt="" aria-hidden="true" draggable="false" />
-    <span>BearSwitcher</span>
+    <span>Switcher</span>
   </div>
   <button class="sidebar__link" class:sidebar__link--active={$route.page === "home"}
     aria-current={$route.page === "home" ? "page" : undefined} {disabled}

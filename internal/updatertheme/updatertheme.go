@@ -66,7 +66,7 @@ func NewBuiltinWindow() *updater.BuiltinWindow {
 	return &updater.BuiltinWindow{
 		CSS: CurrentCSS(),
 		Options: updater.WindowOptions{
-			Title: "BearSwitcher Update",
+			Title: "Switcher Update",
 		},
 	}
 }

@@ -74,7 +74,7 @@ const (
 func mainWindowOptions(guiSettings platform.AppSettings, parsed cli.Parsed) application.WebviewWindowOptions {
 	winOpts := application.WebviewWindowOptions{
 		Name:      "main",
-		Title:     "BearSwitcher",
+		Title:     "Switcher",
 		MinWidth:  mainWindowMinWidth,
 		MinHeight: mainWindowMinHeight,
 		Mac: application.MacWindow{

@@ -3,10 +3,10 @@ param([Parameter(Mandatory = $true)][string]$Version)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Run this installation smoke test only on a disposable GitHub runner.' }
 $root = Split-Path $PSScriptRoot -Parent
-$installer = Join-Path $root 'bin/BearSwitcher-Setup.exe'
-$registryKey = 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/BearSwitcher'
+$installer = Join-Path $root 'bin/Switcher-Setup.exe'
+$registryKey = 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/Switcher'
 if (Test-Path -LiteralPath $registryKey) { throw 'Refusing to replace an existing installation in the test environment.' }
-$testDir = Join-Path $env:RUNNER_TEMP ('BearSwitcher install smoke ' + [guid]::NewGuid().ToString('N'))
+$testDir = Join-Path $env:RUNNER_TEMP ('Switcher install smoke ' + [guid]::NewGuid().ToString('N'))
 $dataDir = Join-Path $env:APPDATA 'TcNo Account Switcher'
 $marker = Join-Path $dataDir ('installer-preserve-' + [guid]::NewGuid().ToString('N') + '.txt')
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
@@ -23,10 +23,10 @@ function Assert-Installed {
     throw 'Installed executable differs from the verified update payload.'
   }
   $entry = Get-ItemProperty -LiteralPath $registryKey
-  if ($entry.DisplayName -ne 'BearSwitcher' -or $entry.DisplayVersion -ne $Version -or $entry.InstallLocation -ne $testDir) {
+  if ($entry.DisplayName -ne 'Switcher' -or $entry.DisplayVersion -ne $Version -or $entry.InstallLocation -ne $testDir) {
     throw 'Windows uninstall registration is incorrect.'
   }
-  $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'BearSwitcher/BearSwitcher.lnk'
+  $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Switcher/Switcher.lnk'
   $shell = New-Object -ComObject WScript.Shell
   if ($shell.CreateShortcut($shortcut).TargetPath -ne $exe) { throw 'Start menu shortcut has the wrong target.' }
   if ([IO.File]::ReadAllText($marker) -ne 'existing account data must survive') { throw 'Existing user data changed.' }

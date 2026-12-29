@@ -131,9 +131,9 @@ func (m *Manager) Refresh() {
 		State:      "",
 		Details:    "Currently switching accounts",
 		LargeImage: discordLargeImageKey,
-		LargeText:  "BearSwitcher",
+		LargeText:  "Switcher",
 		SmallImage: discordSmallImageKey,
-		SmallText:  "BearSwitcher",
+		SmallText:  "Switcher",
 		Buttons: []*richgo.Button{
 			{Label: "Website", Url: "https://github.com/TCNOCo/TcNo-Acc-Switcher/"},
 		},
