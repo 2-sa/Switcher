@@ -327,15 +327,6 @@
           })();
         },
       },
-      {
-        label: tr("Context_Reorder"),
-        children: [
-          { label: tr("Context_MoveLeft"), disabled: !canMoveLeft, action: () => { void applyPlatformReorderCommand(platformName, "left"); } },
-          { label: tr("Context_MoveRight"), disabled: !canMoveRight, action: () => { void applyPlatformReorderCommand(platformName, "right"); } },
-          { label: tr("Context_MoveToStart"), disabled: !canMoveLeft, action: () => { void applyPlatformReorderCommand(platformName, "start"); } },
-          { label: tr("Context_MoveToEnd"), disabled: !canMoveRight, action: () => { void applyPlatformReorderCommand(platformName, "end"); } },
-        ],
-      },
     ];
   }
 

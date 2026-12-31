@@ -8,9 +8,6 @@
   import { t } from "../stores/i18n";
   import { capabilities } from "../stores/osCapabilities";
   import { steamPageTab } from "../stores/steamPageTab";
-  import { openContextMenu } from "../stores/contextMenu";
-  import type { MenuItemDef } from "../stores/contextMenu";
-  import { buildFilterMenuItems } from "../lib/filterMenu";
   import { prefetchPage } from "../lib/pageLoaders";
   import { steamGuardActionAccount } from "../stores/steamGuardAction";
   import { authenticatorAction } from "../stores/authenticatorAction";
@@ -43,7 +40,6 @@
   $: authenticatorTitle = platformName === "Steam" ? $t("Context_SteamGuard") : $t("Authenticator_Title");
   $: steamGamesMode = platformName === "Steam" && $steamPageTab === "games";
   $: isActionBusy = $platformActionBusy.busy;
-  let filterBtn: HTMLButtonElement | undefined;
 
   function prefetchSettingsTarget(): void {
     const cur = get(route);
@@ -57,20 +53,6 @@
     if (cur.page === "platform") {
       route.set({ page: "platform-settings", platformName: cur.platformName });
     }
-  }
-
-  function filterMenuItems(): MenuItemDef[] {
-    return buildFilterMenuItems(get(route).page === "home" ? "" : platformName);
-  }
-
-  function onFilterClick(): void {
-    const el = filterBtn;
-    if (!el) {
-      return;
-    }
-    const rct = el.getBoundingClientRect();
-    // Two rows deep, so the root column is too short to page its own flyouts sensibly.
-    openContextMenu(rct.left, rct.bottom + 4, filterMenuItems(), { paginate: false });
   }
 
   function openSteamGuardAccounts(): void {
@@ -184,17 +166,6 @@
           </button
         >
       {/if}
-      <button
-        bind:this={filterBtn}
-        class="square actionbar__filter"
-        type="button"
-        aria-label={$t("Filter_Menu")}
-        use:tooltip={$t("Filter_Menu")}
-        on:click={onFilterClick}
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free v5.15.4 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M487.976 0H24.028C2.71 0-8.047 25.866 7.058 40.971L192 225.941V432c0 7.831 3.821 15.17 10.237 19.662l80 55.98C298.02 518.69 320 507.493 320 487.98V225.941l184.947-184.97C520.021 25.896 509.338 0 487.976 0z"/></svg>
-        </button
-      >
     {:else}
       <span class="actionbar__spacer" aria-hidden="true"></span>
       {#if isHomePage && !$showSidebar}

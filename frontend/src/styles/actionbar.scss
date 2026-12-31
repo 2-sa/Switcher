@@ -107,8 +107,8 @@
     left: 0;
     right: 0;
     height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    background-size: 200% 100%;
+    background: var(--accent);
+    opacity: 0.75;
     animation: busyBar 1s linear infinite;
   }
 }

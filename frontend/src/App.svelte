@@ -398,7 +398,6 @@
       appBgLoaded = true;
     });
 
-	    const offPageStats = installPageStatsTracking();
 	    const offSteamGuard = installSteamGuardBridge();
     const offSvgBridge = registerSvgRenderBridge();
     const offInputModality = installInputModalityTracking();
@@ -407,11 +406,6 @@
       cleanupAnimationsClass();
       cleanupAnimationsClass = applyAnimationClass(enabled);
     });
-    const controllerInput = createControllerInputController();
-    const offControllerSupport = controllerSupportEnabled.subscribe((enabled) => {
-      controllerInput.setEnabled(enabled);
-    });
-    void loadControllerSupportEnabled();
     const offNav = Events.On(AppEvents.Navigate, (ev) => {
       const raw = typeof ev.data === "string" ? ev.data : "";
       applyNavigateJSON(raw);
@@ -504,7 +498,6 @@
       window.removeEventListener("keydown", onGlobalHistoryKeydownCapture, true);
       window.removeEventListener("mouseup", onGlobalHistoryMouseUpCapture, true);
       window.removeEventListener("contextmenu", preventUnmodifiedBrowserContextMenu, true);
-	      offPageStats();
 	      offSteamGuard();
       off?.();
       offNav?.();
@@ -517,8 +510,6 @@
       offInputModality();
       offAnimationsClass();
       cleanupAnimationsClass();
-      offControllerSupport();
-      controllerInput.destroy();
     };
   });
 </script>
@@ -560,12 +551,6 @@
             <h1>{#if $route.page === "home"}{$t("Shell_Platforms")}{:else}<bdi>{$route.platformName}</bdi>{/if}</h1>
           </div>
           <div class="workspace-heading__actions">
-            {#if $showSearchButton}
-              <button class="workspace-search" type="button" on:click={() => { if ($route.page === "platform" && $route.platformName === "Steam" && $steamPageTab === "games") focusSteamGamesSearch(); else openSearchOverlay(); }}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-                {$t("Context_Search")}
-              </button>
-            {/if}
           {#if $route.page === "platform" && $route.platformName === "Steam"}
             <div class="workspace-tabs" role="group" aria-label={$t("Shell_View")}>
               <button type="button" aria-pressed={$steamPageTab === "switcher"} on:click={() => steamPageTab.set("switcher")}>{$t("Shell_Accounts")}</button>
@@ -605,8 +590,6 @@
             {#if $route.page === "home"}
               <Page />
             {:else if $route.page === "settings"}
-              <Page />
-            {:else if $route.page === "preview-css"}
               <Page />
             {:else if $route.page === "platform"}
               <Page name={$route.platformName} />

@@ -139,17 +139,6 @@ button.sidebar__link {
     background: var(--shell-selected);
     border-color: color-mix(in srgb, var(--accent) 26%, transparent);
     color: var(--accent);
-    font-weight: 600;
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset-inline-start: 0;
-      inset-block: 8px;
-      inline-size: 3px;
-      border-radius: 99px;
-      background: var(--accent);
-    }
   }
 }
 
@@ -233,7 +222,6 @@ button.sidebar__link {
     background: var(--shell-selected);
     border-color: color-mix(in srgb, var(--accent) 28%, transparent);
     color: var(--accent);
-    font-weight: 600;
   }
 }
 
@@ -581,7 +569,6 @@ ul.contextmenu {
   .sidebar__brand span, .sidebar__link > span, .sidebar__link > bdi { display: none; }
   button.sidebar__link { justify-content: center; padding-inline: 8px; }
   .workspace-heading { padding: 18px 16px 12px; }
-  .workspace-heading p { max-inline-size: 36ch; }
   .container .home-root, .container .platform-accounts-root { padding-inline: 12px; }
   .container .main-content.settings-page { padding-inline: 16px; }
 }

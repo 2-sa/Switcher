@@ -331,9 +331,11 @@ describe("Steam account Manage submenu", () => {
     const menu = buildSteamExtraMenu(account(), shared, deps);
     const manage = menu.find((candidate) => candidate.children?.includes(shared.changeImage));
 
+    expect(menu).not.toContain(shared.tags);
     expect(menu).not.toContain(shared.notes);
     expect(menu).not.toContain(shared.forget);
-    expect(manage?.children?.slice(-2)).toEqual([shared.notes, shared.forget]);
+    expect(manage?.children).not.toContain(shared.notes);
+    expect(manage?.children?.slice(-2)).toEqual([shared.changeImage, shared.forget]);
   });
 });
 

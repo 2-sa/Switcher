@@ -590,15 +590,6 @@
       label={$t("Settings_StartCentered")}
       on:change={() => void startProgramCentered.toggle()}
     />
-    {#if $capabilities.controllerInput}
-      <SettingsToggle
-        id="settings-controller-support"
-        checked={$controllerSupport.value}
-        disabled={$controllerSupport.loading}
-        label={$t("Settings_ControllerSupport")}
-        on:change={() => void controllerSupport.toggle()}
-      />
-    {/if}
     {#if $capabilities.shortcuts}
       <SettingsToggle
         id="gs-desktop-home"
@@ -795,47 +786,6 @@
       {/each}
     </div>
   {/if}
-</SettingsGroup>
-
-<SettingsGroup title={$t("Settings_Header_StatsSharing")}>
-  <p class="settings-note">{$t("Settings_LocalStatsOnly")}</p>
-  <div class="settings-grid">
-    <div class="settings-stack">
-      <SettingsToggle
-        id="gs-stats-enabled"
-        checked={$statsEnabled.value}
-        disabled={$statsEnabled.loading}
-        label={$t("Settings_CollectStats")}
-        on:change={() => void statsEnabled.toggle()}
-      />
-    </div>
-
-    <div class="settings-stack">
-      <SettingsToggle
-        id="gs-discord-rpc"
-        checked={$discordRpc.value}
-        disabled={$discordRpc.loading || $offlineMode}
-        label={$t("Settings_DiscordRpc")}
-        on:change={() => void discordRpc.toggle()}
-      />
-      <div class="settings-sub">
-        <SettingsToggle
-          id="gs-discord-rpc-share"
-          checked={$discordRpcShare.value}
-          disabled={$discordRpcShare.loading || $offlineMode || !$discordRpc.value}
-          label={$t("Settings_DiscordRpcShare")}
-          on:change={() => void discordRpcShare.toggle()}
-        />
-      </div>
-    </div>
-  </div>
-
-  <div class="settings-actions">
-    <button type="button" class="btnicontext" on:click={() => void openStatsModal()}>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13h3a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V14a1 1 0 0 1 1-1zM10.5 5.5h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1zM17.5 9.5h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg>
-      {$t("Settings_ViewStats")}
-    </button>
-  </div>
 </SettingsGroup>
 
 <SettingsGroup title={$t("Settings_Header_Program")}>

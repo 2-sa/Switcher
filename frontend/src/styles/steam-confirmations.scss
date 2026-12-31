@@ -188,7 +188,7 @@ $confirmations-avatar: 4rem;
     padding: 0.9rem 1rem;
 
     &:hover { background: var(--role-dropdown-hover-bg); }
-    &.active { background: var(--accent-fill-very-soft); box-shadow: inset 3px 0 var(--accent); }
+    &.active { background: var(--accent-fill-very-soft); }
     // Marked for a batch decision. Stronger than the open row's tint.
     &.checked { background: var(--accent-fill-soft); }
   }
@@ -305,10 +305,8 @@ button.confirmations-row__body {
 .confirmations-row__type,
 .confirmations-detail__type {
   color: var(--accent);
-  font-size: 0.78rem;
-  font-weight: 750;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 // The kind's icon sits on the label's line and shares its accent, so a glance

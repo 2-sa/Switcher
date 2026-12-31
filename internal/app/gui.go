@@ -26,7 +26,6 @@ import (
 	"TcNo-Acc-Switcher/internal/screenprivacy"
 	"TcNo-Acc-Switcher/internal/security"
 	"TcNo-Acc-Switcher/internal/shortcuts"
-	"TcNo-Acc-Switcher/internal/stats"
 	"TcNo-Acc-Switcher/internal/steam"
 	"TcNo-Acc-Switcher/internal/steamguard"
 	"TcNo-Acc-Switcher/internal/streamer"
@@ -167,10 +166,9 @@ func RunGUI(params RunGUIParams) {
 
 	syncProtocolRegistration()
 
-	if err := stats.IncrementLaunchCount(); err != nil {
-		log.Printf("stats launch count: %v", err)
+	if params.DiscordRPC != nil {
+		params.DiscordRPC.Start()
 	}
-	params.DiscordRPC.Start()
 	// Before the window exists, so a broadcaster that is already running has been
 	// adopted by the time the first account list paints.
 	platform.InitStreamerMode(guiSettings)
@@ -278,7 +276,9 @@ func RunGUI(params RunGUIParams) {
 	}
 	var ipcStop func()
 	wailsApp.OnShutdown(func() {
-		params.DiscordRPC.StopForExit()
+		if params.DiscordRPC != nil {
+			params.DiscordRPC.StopForExit()
+		}
 		if ipcStop != nil {
 			ipcStop()
 		}

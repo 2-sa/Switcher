@@ -3,7 +3,6 @@ import type { PlatformStartup } from "../../bindings/TcNo-Acc-Switcher/internal/
 export type Route =
   | { page: "home" }
   | { page: "settings" }
-  | { page: "preview-css" }
   | { page: "manage-platforms" }
   | { page: "platform"; platformName: string }
   | { page: "platform-settings"; platformName: string }
@@ -18,8 +17,6 @@ export function serializeRoute(r: Route): string {
       return "#/";
     case "settings":
       return "#/settings";
-    case "preview-css":
-      return "#/preview-css";
     case "manage-platforms":
       return "#/manage-platforms";
     case "platform":
@@ -45,8 +42,6 @@ const ROUTE_PARSERS: Record<string, RouteParser> = {
   "":                  () => ({ page: "home" }),
   home:                () => ({ page: "home" }),
   settings:            () => ({ page: "settings" }),
-  "preview-css":       () => ({ page: "preview-css" }),
-  test:                () => ({ page: "preview-css" }),
   "manage-platforms":   () => ({ page: "manage-platforms" }),
   platform:             (p) => p[1] ? { page: "platform", platformName: decodeURIComponent(p[1]) } : null,
   "platform-settings":  (p) => p[1] ? { page: "platform-settings", platformName: decodeURIComponent(p[1]) } : null,

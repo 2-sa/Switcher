@@ -2,7 +2,6 @@ import { get } from "svelte/store";
 import * as PlatformService from "../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
 import { t } from "../stores/i18n";
 import { pushToast } from "../stores/toast";
-import { formatToastWithError } from "./formatWailsError";
 
 let checking = false;
 let installing = false;
@@ -22,10 +21,10 @@ export async function installUpdateNow(): Promise<void> {
   installing = true;
   try {
     await PlatformService.CheckForUpdatesAndInstall();
-  } catch (e) {
+  } catch {
     pushToast({
       type: "error",
-      message: formatToastWithError(get(t)("Toast_FailedUpdateCheck"), e),
+      message: get(t)("Toast_FailedUpdateCheck"),
       duration: 8000,
     });
   } finally {
@@ -66,10 +65,10 @@ export async function checkForUpdatesManually(): Promise<void> {
     } else if (result === "available") {
       await installUpdateNow();
     }
-  } catch (e) {
+  } catch {
     pushToast({
       type: "error",
-      message: formatToastWithError(get(t)("Toast_FailedUpdateCheck"), e),
+      message: get(t)("Toast_FailedUpdateCheck"),
       duration: 8000,
     });
   } finally {

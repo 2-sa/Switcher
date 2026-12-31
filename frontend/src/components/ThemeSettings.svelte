@@ -106,14 +106,6 @@
       on:change={toggleShowSidebar}
     />
     <SettingsToggle
-      id="theme-show-search-button"
-      checked={$showSearchButton}
-      label={$t("Settings_ShowSearchButton")}
-      tooltip={$t("Settings_ShowSearchButton_Tooltip")}
-      span
-      on:change={toggleShowSearchButton}
-    />
-    <SettingsToggle
       id="theme-show-game-shortcuts"
       checked={$showGameShortcuts}
       label={$t("Settings_ShowGameShortcuts")}

@@ -214,18 +214,7 @@
                         }
                     }
 
-                    border-left: 0px solid var(--accent);
-                    transition: ease 0.075s;
-
-                    &:first-of-type:hover {
-                        transition: ease 0.075s;
-                        border-left: 2px solid var(--accent);
-                    }
-
-                    &:last-of-type:hover {
-                        transition: ease 0.075s;
-                        border-right: 2px solid var(--accent);
-                    }
+                    transition: background-color 0.075s ease;
                 }
 
                 span {
@@ -236,13 +225,12 @@
         }
 
         .contextSearch {
-            border-left: 2px solid transparent;
             background: var(--even-darker-code-background);
             padding-left: 0;
-            transition: border-left-color 0.2s ease, background 0.2s ease;
+            transition: background 0.2s ease;
 
             &:hover {
-                border-left-color: var(--accent);
+                background: var(--surface-context-row);
             }
 
             .input-modality-keyboard &:has(.ctx-menu__search:focus),

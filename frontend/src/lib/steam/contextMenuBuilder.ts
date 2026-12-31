@@ -152,7 +152,6 @@ export function buildSteamExtraMenu(
     { label: tr("Context_LoginAsSubmenu"), children: loginAsChildren },
     { label: tr("Context_CopySubmenu"), children: copyChildren },
     ...(shared.createShortcut ? [{ ...shared.createShortcut, children: shortcutChildren }] : []),
-    shared.tags,
     {
       label: tr("Context_ManageSubmenu"),
       children: ([
@@ -173,7 +172,6 @@ export function buildSteamExtraMenu(
           action: () => void commands.openUserdataFolder(),
         },
         shared.changeImage,
-        shared.notes,
         // No Forget for an account the vault holds an authenticator for: see
         // canForgetSteamAccount. A session-only record still forgets, and the
         // record goes with it.

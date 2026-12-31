@@ -116,8 +116,6 @@ func init() {
 	})
 	basic.RegisterCredentialSessionBackups(basicSvc)
 	platform.SetSteamReset(steam.ResetToDefaults)
-	platform.SetControllerSupportChangedHook(controllerSvc.SetEnabled)
-	platform.SetDiscordPresenceRefreshHook(discordRPC.RefreshAsync)
 	platform.SetPlatformLaunchers(func() error { return steam.LaunchSteamOnly(nil) }, func(platformKey string) error {
 		return basic.LaunchBasic(basic.FlowDeps{PS: platformSvc}, platformKey, nil)
 	})
@@ -187,7 +185,7 @@ func main() {
 
 	startupSettings, _ := loadStartupSettings()
 	syncOfflineModeFromSettings(startupSettings)
-	stats.SetStatsCollectionEnabled(startupSettings.StatsEnabled)
+	stats.SetStatsCollectionEnabled(false)
 
 	defer crashlog.CaptureFatal()
 
@@ -288,8 +286,8 @@ func main() {
 		GuiSettings:      startupSettings,
 		Services:         services,
 		Dispatch:         disp,
-		DiscordRPC:       discordRPC,
-		ControllerInput:  controllerSvc,
+		DiscordRPC:       nil,
+		ControllerInput:  nil,
 		LogWriter:        app.LogWriter(logSink),
 		CrashSubmitted:   false,
 		StartupToast:     parsed.StartupToast,

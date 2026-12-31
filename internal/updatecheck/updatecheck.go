@@ -55,7 +55,68 @@ func IsUpToDate(current, latest string) bool {
 }
 
 func FetchLatestVersion(ctx context.Context, client *http.Client, currentVersion string) (version string, message string, err error) {
-	return fetchLatestVersion(ctx, client, currentVersion, updateAPIURL(currentVersion))
+	version, message, err = fetchLatestVersion(ctx, client, currentVersion, updateAPIURL(currentVersion))
+	if err != nil && isRateLimitError(err) {
+		if tag, tagErr := resolveLatestReleaseTag(ctx, client, LatestReleaseURL()); tagErr == nil {
+			return tag, tag, nil
+		}
+	}
+	return version, message, err
+}
+
+func isRateLimitError(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	return strings.Contains(msg, "HTTP 403") || strings.Contains(msg, "HTTP 429")
+}
+
+// resolveLatestReleaseTag resolves the latest release tag by inspecting the
+// redirect Location of https://github.com/<owner>/<repo>/releases/latest.
+// Unlike api.github.com, this endpoint is not subject to the 60 req/hr
+// unauthenticated REST API rate limit on shared IPs / VPNs.
+func resolveLatestReleaseTag(ctx context.Context, client *http.Client, latestURL string) (string, error) {
+	if appclient.IsOfflineMode() {
+		return "", appclient.ErrOfflineMode
+	}
+	if client == nil {
+		client = appclient.Shared
+	}
+	noRedirectClient := *client
+	noRedirectClient.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, latestURL, nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("User-Agent", "TcNo-Acc-Switcher-Updater")
+
+	resp, err := noRedirectClient.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	loc := strings.TrimSpace(resp.Header.Get("Location"))
+	if resp.StatusCode < 300 || resp.StatusCode >= 400 || loc == "" {
+		return "", fmt.Errorf("updatecheck: latest release redirect returned HTTP %d", resp.StatusCode)
+	}
+	const marker = "/releases/tag/"
+	idx := strings.Index(loc, marker)
+	if idx < 0 {
+		return "", fmt.Errorf("%w: unexpected redirect location %q", errInvalidVersionResponse, loc)
+	}
+	tag := loc[idx+len(marker):]
+	if cut := strings.IndexAny(tag, "?#/"); cut >= 0 {
+		tag = tag[:cut]
+	}
+	tag = strings.TrimSpace(tag)
+	if _, err := ParseVersionClock(tag); err != nil {
+		return "", fmt.Errorf("%w: %v", errInvalidVersionResponse, err)
+	}
+	return tag, nil
 }
 
 func fetchLatestVersion(ctx context.Context, client *http.Client, currentVersion, url string) (version string, message string, err error) {

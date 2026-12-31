@@ -19,8 +19,6 @@ function loaderFor(route: Route): () => Promise<PageModule> {
       return () => import("../pages/Home.svelte");
     case "settings":
       return () => import("../pages/Settings.svelte");
-    case "preview-css":
-      return () => import("../pages/PreviewCss.svelte");
     case "platform":
       return route.platformName === "Steam"
         ? () => import("../pages/PlatformSteam.svelte")

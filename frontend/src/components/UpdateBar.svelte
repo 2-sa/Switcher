@@ -33,7 +33,7 @@
     }
     if (phase === "downloading") {
       if (totalBytes > 0) {
-        const rate = rateBytesPerSec > 0 ? ` • ${formatMB(rateBytesPerSec)}/s` : "";
+        const rate = rateBytesPerSec > 0 ? ` ${formatMB(rateBytesPerSec)}/s` : "";
         return `${$t("Updater_Downloading")} ${percent}% (${formatMB(writtenBytes)} / ${formatMB(totalBytes)}${rate})`;
       }
       return $t("Updater_Downloading");
@@ -87,13 +87,12 @@
         phase = "installing";
         dismissed = false;
       }),
-      Events.On("wails:updater:error", (ev) => {
-        const info = ev.data as { message?: string } | null;
-        phase = "available";
-        if (info?.message) {
+      Events.On("wails:updater:error", () => {
+        if (busy) {
+          phase = "available";
           pushToast({
             type: "error",
-            message: `${$t("Toast_FailedUpdateCheck")}: ${info.message}`,
+            message: $t("Toast_FailedUpdateCheck"),
             duration: 8000,
           });
         }

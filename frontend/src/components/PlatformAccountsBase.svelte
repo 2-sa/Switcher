@@ -1015,19 +1015,17 @@
         onSelectedIdChanged: (id: string) => { selectedId = id; touchStatus(); },
       };
       const shared = buildSharedItems(acc, rowId, ctx);
-      return [...adapter.buildMenu(acc, shared), accountReorderMenu(rowId)];
+      return adapter.buildMenu(acc, shared);
     };
   }
 
   /**
    * Right-click on empty space. The row menu stops propagation, so this only
-   * fires where no account was clicked. Every platform gets the action bar's
-   * filter entries here, followed by anything the adapter adds (Steam's New
-   * Account).
+   * fires where no account was clicked.
    */
   function backgroundMenu(): MenuItemDef[] {
     if (isActionBusyValue) return [];
-    return [...buildFilterMenuItems(name), ...(adapter.buildBackgroundMenu?.() ?? [])];
+    return adapter.buildBackgroundMenu?.() ?? [];
   }
 
   onMount(() => {
@@ -1139,9 +1137,6 @@
         on:dragleave={onAccListDragLeave}
         use:ctxMenuAction={{ items: backgroundMenu, paginate: false }}
       >
-        {#if hasActiveTags}
-          <TagFilterBar label={tagFilterBarLabel} onClick={onTagFilterBarClick} disabled={tagDefs.length === 0} />
-        {/if}
         {#if accountsLoading && displayIds.length === 0 && skeletonCount > 0}
           <AccountListSkeleton count={skeletonCount} />
         {:else}

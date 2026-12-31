@@ -93,3 +93,33 @@ func TestHandleLaunchAPICheckResult_ThrottlesFailureCallback(t *testing.T) {
 		t.Fatalf("failure callback calls = %d, want 1", calls)
 	}
 }
+
+func TestFetchLatestVersionFallsBackToWebRedirectOnRateLimit(t *testing.T) {
+	client := &http.Client{Transport: updateTestTransport(func(req *http.Request) (*http.Response, error) {
+		if req.URL.Host == "api.github.com" {
+			return &http.Response{
+				StatusCode: http.StatusForbidden,
+				Body:       io.NopCloser(strings.NewReader(`{"message":"API rate limit exceeded"}`)),
+			}, nil
+		}
+		if req.Method == http.MethodHead && strings.HasSuffix(req.URL.Path, "/releases/latest") {
+			h := make(http.Header)
+			h.Set("Location", "https://github.com/2-sa/Switcher/releases/tag/v4.1.25")
+			return &http.Response{
+				StatusCode: http.StatusFound,
+				Header:     h,
+				Body:       io.NopCloser(strings.NewReader("")),
+			}, nil
+		}
+		return &http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(strings.NewReader(""))}, nil
+	})}
+
+	latest, message, err := FetchLatestVersion(context.Background(), client, "4.1.24")
+	if err != nil {
+		t.Fatalf("FetchLatestVersion failed on 403 fallback: %v", err)
+	}
+	if latest != "v4.1.25" || message != "v4.1.25" {
+		t.Fatalf("got (%q, %q), want (v4.1.25, v4.1.25)", latest, message)
+	}
+}
+

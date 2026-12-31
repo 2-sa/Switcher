@@ -155,3 +155,76 @@ func TestSignatureCheckCancelsInFlightRequest(t *testing.T) {
 		}
 	})
 }
+
+func TestSignedProviderWebRedirectResolvesAndDownloads(t *testing.T) {
+	sig := []byte("web-redirect-signature-012345678901234567890123456789012345678901234567890123")
+	payload := []byte("fake-windows-binary-payload")
+	var srv *httptest.Server
+	srv = httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/owner/repo/releases/latest":
+			http.Redirect(w, r, srv.URL+"/owner/repo/releases/tag/v4.1.25", http.StatusFound)
+		case "/owner/repo/releases/download/v4.1.25/TcNo-Acc-Switcher.exe.sig":
+			fmt.Fprintln(w, base64.StdEncoding.EncodeToString(sig))
+		case "/owner/repo/releases/download/v4.1.25/TcNo-Acc-Switcher.exe":
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write(payload)
+		default:
+			http.Error(w, "unexpected request: "+r.URL.Path, http.StatusForbidden)
+		}
+	}))
+	client := srv.Client()
+
+	p := &signedGitHubProvider{
+		inner:     &stubProvider{release: nil},
+		owner:     "owner",
+		repo:      "repo",
+		sigSuffix: ".exe.sig",
+		apiBase:   "http://unused-api.invalid",
+		webBase:   srv.URL,
+		client:    client,
+	}
+
+	rel, err := p.Check(context.Background(), updater.CheckRequest{
+		CurrentVersion: "4.1.24",
+		Platform:       "windows",
+		Arch:           "amd64",
+	})
+	if err != nil {
+		t.Fatalf("Check failed: %v", err)
+	}
+	if rel == nil || rel.Version != "4.1.25" || rel.Artifact.Filename != "TcNo-Acc-Switcher.exe" {
+		t.Fatalf("unexpected release: %+v", rel)
+	}
+	if rel.Verification == nil || rel.Verification.SignatureAlgo != "ed25519" || string(rel.Verification.Signature) != string(sig) {
+		t.Fatalf("unexpected verification: %+v", rel.Verification)
+	}
+
+	var got []byte
+	var lastWritten int64
+	if err := p.Download(context.Background(), rel, writeFunc(func(b []byte) (int, error) {
+		got = append(got, b...)
+		return len(b), nil
+	}), func(written, _ int64) {
+		lastWritten = written
+	}); err != nil {
+		t.Fatalf("Download failed: %v", err)
+	}
+	if string(got) != string(payload) || lastWritten != int64(len(payload)) {
+		t.Fatalf("downloaded %q (progress %d), want %q", got, lastWritten, payload)
+	}
+
+	upToDate, err := p.Check(context.Background(), updater.CheckRequest{
+		CurrentVersion: "4.1.25",
+		Platform:       "windows",
+		Arch:           "amd64",
+	})
+	if err != nil || upToDate != nil {
+		t.Fatalf("up-to-date Check = %+v, %v; want nil, nil", upToDate, err)
+	}
+}
+
+type writeFunc func([]byte) (int, error)
+
+func (f writeFunc) Write(p []byte) (int, error) { return f(p) }
+

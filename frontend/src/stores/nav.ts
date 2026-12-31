@@ -208,8 +208,6 @@ export function parentRouteFor(r: Route): Route {
   switch (r.page) {
     case "platform-settings":
       return { page: "platform", platformName: r.platformName };
-    case "preview-css":
-      return { page: "settings" };
     case "steam-advanced-clearing":
     case "steam-server-picker":
       return { page: "platform-settings", platformName: "Steam" };

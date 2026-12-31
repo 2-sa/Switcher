@@ -145,8 +145,6 @@
       shared.createShortcut,
       shared.changeImage,
       shared.forget,
-      shared.notes,
-      shared.tags,
       shared.gameStats,
     ].filter((x): x is MenuItemDef => x != null),
     buildBackgroundMenu: () => authenticatorMenu(),

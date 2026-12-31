@@ -44,7 +44,7 @@
 .updateBar__progress--indeterminate {
   width: 35%;
   border-inline-end: none;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 34%, transparent), transparent);
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
   animation: updateBarSlide 1.2s ease-in-out infinite;
 }
 
