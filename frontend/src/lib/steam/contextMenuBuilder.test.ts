@@ -542,7 +542,6 @@ describe("Forget", () => {
       "Context_GameDataSubmenu",
       "Context_Steam_OpenUserdata",
       "Image",
-      "Notes",
     ]);
   });
 });
