@@ -10,8 +10,6 @@ function routeToStatsPath(r: Route): string {
       return "/";
     case "settings":
       return "/settings";
-    case "preview-css":
-      return "/preview-css";
     case "manage-platforms":
       return "/manage-platforms";
     case "platform":
