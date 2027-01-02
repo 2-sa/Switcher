@@ -162,6 +162,146 @@ export function applyAccountPatch<T>(
   };
 }
 
+export function applyAccountPatches<T>(
+  accounts: T[],
+  rowVersions: Record<string, number>,
+  avatarEpoch: Record<string, number>,
+  rows: AccountRowProjection<T>,
+  patches: ReadonlyMap<string, T>,
+): {
+  accounts: T[];
+  rowVersions: Record<string, number>;
+  avatarEpoch: Record<string, number>;
+  changedIds: Set<string>;
+  changed: boolean;
+} {
+  const changedIds = new Set<string>();
+  if (patches.size === 0) {
+    return { accounts, rowVersions, avatarEpoch, changedIds, changed: false };
+  }
+
+  const indexById = new Map<string, number>();
+  for (let i = 0; i < accounts.length; i++) {
+    indexById.set(rows.id(accounts[i]), i);
+  }
+
+  let nextAccounts: T[] | null = null;
+  let nextVersions: Record<string, number> | null = null;
+  let nextEpoch: Record<string, number> | null = null;
+
+  for (const [targetId, nextAccount] of patches) {
+    const idx = indexById.get(targetId);
+    if (idx === undefined) continue;
+
+    const prev = (nextAccounts ?? accounts)[idx];
+    if (rows.visualKey(prev) === rows.visualKey(nextAccount)) continue;
+
+    if (!nextAccounts) nextAccounts = [...accounts];
+    if (!nextVersions) nextVersions = { ...rowVersions };
+
+    nextAccounts[idx] = nextAccount;
+    nextVersions[targetId] = (nextVersions[targetId] ?? 0) + 1;
+    changedIds.add(targetId);
+
+    if (shouldBumpEpoch(prev as unknown as EpochCheckRow, nextAccount as unknown as EpochCheckRow)) {
+      if (!nextEpoch) nextEpoch = { ...avatarEpoch };
+      nextEpoch[targetId] = (nextEpoch[targetId] ?? 0) + 1;
+    }
+  }
+
+  if (changedIds.size === 0) {
+    return { accounts, rowVersions, avatarEpoch, changedIds, changed: false };
+  }
+
+  return {
+    accounts: nextAccounts!,
+    rowVersions: nextVersions!,
+    avatarEpoch: nextEpoch ?? avatarEpoch,
+    changedIds,
+    changed: true,
+  };
+}
+
+export type AccountPatchCoalescer<T> = {
+  /** Queue a patch for `targetId`, composing on top of any already-queued patch for the same id. */
+  enqueue: (targetId: string, getCurrent: () => T | undefined, apply: (prev: T) => T) => void;
+  /** Flush all queued patches immediately. */
+  flush: () => void;
+  /** Cancel any scheduled frame and drop queued patches (e.g. on full reload or unmount). */
+  discard: () => void;
+  /** Number of currently queued distinct account ids. */
+  pendingCount: () => number;
+};
+
+export function createAccountPatchCoalescer<T>(options: {
+  onFlush: (patches: ReadonlyMap<string, T>) => void;
+  scheduleFrame?: (cb: () => void) => number;
+  cancelFrame?: (handle: number) => void;
+}): AccountPatchCoalescer<T> {
+  const pending = new Map<string, T>();
+  let frameHandle: number | null = null;
+
+  const schedule = options.scheduleFrame ?? (
+    typeof requestAnimationFrame === "function"
+      ? (cb: () => void) => requestAnimationFrame(cb)
+      : undefined
+  );
+  const cancel = options.cancelFrame ?? (
+    typeof cancelAnimationFrame === "function"
+      ? (handle: number) => cancelAnimationFrame(handle)
+      : undefined
+  );
+
+  function flush(): void {
+    if (frameHandle !== null) {
+      cancel?.(frameHandle);
+      frameHandle = null;
+    }
+    if (pending.size === 0) return;
+    const batch = new Map(pending);
+    pending.clear();
+    options.onFlush(batch);
+  }
+
+  function discard(): void {
+    if (frameHandle !== null) {
+      cancel?.(frameHandle);
+      frameHandle = null;
+    }
+    pending.clear();
+  }
+
+  function enqueue(
+    targetId: string,
+    getCurrent: () => T | undefined,
+    apply: (prev: T) => T,
+  ): void {
+    if (!targetId) return;
+    const prev = pending.get(targetId) ?? getCurrent();
+    if (!prev) return;
+    pending.set(targetId, apply(prev));
+    if (frameHandle !== null) return;
+    if (schedule) {
+      frameHandle = schedule(() => {
+        frameHandle = null;
+        if (pending.size === 0) return;
+        const batch = new Map(pending);
+        pending.clear();
+        options.onFlush(batch);
+      });
+    } else {
+      flush();
+    }
+  }
+
+  return {
+    enqueue,
+    flush,
+    discard,
+    pendingCount: () => pending.size,
+  };
+}
+
 export function buildAccountSearchRows<T>(
   params: {
     accounts: T[];
