@@ -46,6 +46,38 @@ export function avatarEpochOf(
   return all[platformKey.trim()]?.[accountId.trim()] ?? 0;
 }
 
+/**
+ * Returns a new epoch map with every non-empty trimmed account id incremented by 1.
+ * Returns the original map reference unchanged when `ids` contains no valid ids.
+ */
+export function nextAvatarEpochs(
+  current: Record<string, number>,
+  ids: Iterable<string>,
+): Record<string, number> {
+  let next: Record<string, number> | null = null;
+  for (const id of ids) {
+    const uid = id.trim();
+    if (!uid) continue;
+    if (!next) next = { ...current };
+    next[uid] = (next[uid] ?? 0) + 1;
+  }
+  return next ?? current;
+}
+
+/**
+ * Increments avatar epochs for all provided ids on a platform in a single
+ * clone + store write instead of one store update per id.
+ */
+export function bumpPlatformAvatarEpochs(
+  platformKey: string,
+  ids: Iterable<string>,
+): Record<string, number> {
+  const current = currentPlatformAvatarEpochs(platformKey);
+  const next = nextAvatarEpochs(current, ids);
+  if (next !== current) setPlatformAvatarEpochs(platformKey, next);
+  return next;
+}
+
 export function resetAvatarEpochs(): void {
   avatarEpochs.set({});
 }

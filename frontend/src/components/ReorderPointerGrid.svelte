@@ -29,7 +29,7 @@
   export let ariaLabel: string | undefined = undefined;
   export let listRole: "list" | "group" | undefined = "list";
   export let itemRole: "listitem" | "button" = "listitem";
-  export let itemAriaLabel: ((id: string) => string) | undefined = undefined;
+  export let itemAriaLabel: ((id: string, isActive: boolean) => string) | undefined = undefined;
   export let itemActivatesOnSpace = false;
   export let activeItem: string | undefined = undefined;
   export let selectOnArrow = false;
@@ -439,6 +439,7 @@
        on purpose: a tile should shrink away when it is removed, not when the
        page it lives on is being navigated away from. -->
   {#each displaySlots as slot, i (slot === null ? `gap-${i}` : slot)}
+    {@const isSlotActive = slot !== null && slot === activeItem}
     <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
     <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
     <div
@@ -447,7 +448,7 @@
         : `reorder-pointer-grid__cell ${itemClass}`}
       class:dragging={slot !== null && draggingId === slot}
       role={slot === null ? "presentation" : itemRole}
-      aria-label={slot !== null && itemAriaLabel ? itemAriaLabel(slot) : undefined}
+      aria-label={slot !== null && itemAriaLabel ? itemAriaLabel(slot, isSlotActive) : undefined}
       tabindex={slot === null ? undefined : slot === activeGridId ? 0 : -1}
       data-dnd-cell
       data-dnd-visual={i}

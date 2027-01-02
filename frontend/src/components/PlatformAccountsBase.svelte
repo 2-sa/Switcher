@@ -49,7 +49,7 @@
   import { avatarSalt, censoredName, censorName, streamerMode } from "../stores/streamerMode";
   import { accountAvatarSrc } from "../lib/accountAvatarSrc";
   import { avatarSwapped, heldAvatarKey, heldAvatarSrc } from "../lib/accounts/heldAvatarSrc";
-  import { currentPlatformAvatarEpochs, setPlatformAvatarEpochs } from "../lib/accounts/avatarEpoch";
+  import { currentPlatformAvatarEpochs, nextAvatarEpochs, setPlatformAvatarEpochs } from "../lib/accounts/avatarEpoch";
   import { formatLastLoginForLocale } from "../lib/formatLastLogin";
   import {
     openTagFilterMenu,
@@ -83,9 +83,10 @@
     type ApplyLoadedAccountsState,
   } from "../lib/accounts/mergePipeline";
   import {
-    applyAccountPatch,
+    applyAccountPatches,
     buildAccountMap,
     buildAccountSearchRows,
+    createAccountPatchCoalescer,
     createImagePickState,
     displayIdsForTagFilter,
     hasActiveAccountTags,
@@ -259,11 +260,34 @@
     return compactText(adapter.accountLogin(acc)) || adapter.id(acc);
   }
 
-  function accountA11yDescription(acc: TAccount, id: string): string {
+  let lastUsedCacheLocale = "";
+  const lastUsedCache = new Map<string, string>();
+
+  function formatRowLastUsed(acc: TAccount, loc: string): string {
+    if (!adapter.shouldShowLastUsed(acc)) return "";
+    const raw = adapter.lastUsed(acc);
+    if (!raw) return "";
+    if (lastUsedCacheLocale !== loc) {
+      lastUsedCache.clear();
+      lastUsedCacheLocale = loc;
+    }
+    const hit = lastUsedCache.get(raw);
+    if (hit !== undefined) return hit;
+    const formatted = formatLastLoginForLocale(raw, loc);
+    if (lastUsedCache.size >= 4096) lastUsedCache.clear();
+    lastUsedCache.set(raw, formatted);
+    return formatted;
+  }
+
+  function accountA11yDescription(
+    acc: TAccount,
+    isSelected: boolean,
+    formattedLastUsed?: string,
+  ): string {
     const tr = get(t);
     const parts: string[] = [];
     const label = accountDisplayLabel(acc);
-    if (selectedId === id) parts.push(tr("Status_SelectedAccount", { name: label }));
+    if (isSelected) parts.push(tr("Status_SelectedAccount", { name: label }));
     if (adapter.currentSession(acc)) parts.push(tr("Tooltip_CurrentAccount"));
     if (adapter.savedDataBroken?.(acc)) parts.push(tr("Security_AccountDataBroken"));
 
@@ -280,7 +304,7 @@
     }
 
     if (adapter.shouldShowLastUsed(acc)) {
-      const lastUsed = compactText(formatLastLoginForLocale(adapter.lastUsed(acc), get(locale)));
+      const lastUsed = compactText(formattedLastUsed ?? formatRowLastUsed(acc, get(locale)));
       if (lastUsed) parts.push(`${tr("Filter_Sort_LastUsed")}: ${lastUsed}`);
     }
 
@@ -292,11 +316,11 @@
     return parts.join(". ");
   }
 
-  function accountGridLabel(id: string): string {
+  function accountGridLabel(id: string, isSelected: boolean): string {
     const acc = accountById(id);
     if (!acc) return id;
     const label = accountDisplayLabel(acc);
-    const description = accountA11yDescription(acc, id);
+    const description = accountA11yDescription(acc, isSelected);
     return description ? `${label}. ${description}` : label;
   }
 
@@ -366,10 +390,13 @@
     setPlatformAvatarEpochs(name, next);
   }
 
+  function bumpAvatarEpochs(ids: Iterable<string>): void {
+    const next = nextAvatarEpochs(avatarEpoch, ids);
+    if (next !== avatarEpoch) setAvatarEpoch(next);
+  }
+
   function bumpAvatarEpoch(id: string): void {
-    const uid = id.trim();
-    if (!uid) return;
-    setAvatarEpoch({ ...avatarEpoch, [uid]: (avatarEpoch[uid] ?? 0) + 1 });
+    bumpAvatarEpochs([id]);
   }
 
   function getAccountActionsCtx(): AccountActionsContext {
@@ -671,7 +698,7 @@
     try {
       await BasicService.ClearAllBasicProfileImages(name);
       requestPlatformAccountsRefresh(name);
-      for (const id of accountIds) bumpAvatarEpoch(id);
+      bumpAvatarEpochs(accountIds);
       await loadAccounts();
       pushToast({ type: "success", message: $t("Toast_ProfileImagesCleared"), duration: 4000 });
     } catch (e) {
@@ -687,7 +714,7 @@
         await BasicService.RefreshAllBasicProfileImages(name);
       }
       requestPlatformAccountsRefresh(name);
-      for (const id of accountIds) bumpAvatarEpoch(id);
+      bumpAvatarEpochs(accountIds);
       await loadAccounts();
       pushToast({ type: "success", message: $t("Toast_ImagesRefreshing"), duration: 5000 });
     } catch (e) {
@@ -718,7 +745,7 @@
       }
       await BasicService.RefreshAllGameStats(name);
       requestPlatformAccountsRefresh(name);
-      for (const id of accountIds) bumpAvatarEpoch(id);
+      bumpAvatarEpochs(accountIds);
       await loadAccounts();
       pushToast({ type: "success", message: $t("Toast_RefreshingAccounts"), duration: 5000 });
     } catch (e) {
@@ -743,6 +770,7 @@
   }
 
   async function loadAccounts(): Promise<void> {
+    patchCoalescer.discard();
     const loadRequest = accountLoadGuard.begin();
     loadError = "";
     accountsLoading = true;
@@ -761,6 +789,7 @@
     try {
       const list = await adapter.loadAccountsList();
       if (!accountLoadGuard.isCurrent(loadRequest)) return;
+      patchCoalescer.discard();
       const mergedList = mergeListIntoExisting(adapter, accounts, list);
       const state: ApplyLoadedAccountsState<TAccount> = {
         avatarEpoch, accounts, accountIds, selectedId,
@@ -775,6 +804,7 @@
         try {
           const enrich = await adapter.loadAccountsEnrichment();
           if (!accountLoadGuard.isCurrent(loadRequest)) return;
+          patchCoalescer.discard();
           const enrichPrev = new Map(accounts.map((a) => [adapter.id(a), a]));
           const merged = mergeEnrichmentIntoExisting(adapter, accounts, enrich);
           const enrichState: ApplyLoadedAccountsState<TAccount> = {
@@ -794,6 +824,7 @@
       if (!accountLoadGuard.isCurrent(loadRequest)) return;
       accountsLoading = false;
       if (!cached || cached.accounts.length === 0) {
+        patchCoalescer.discard();
         loadError = formatWailsError(e) || String(e);
         accounts = []; accountIds = []; selectedId = "";
         gameStatsByAccount = {};
@@ -803,22 +834,24 @@
     }
   }
 
-  function applyPatchFromEvent(raw: unknown): void {
-    const patch = adapter.buildPatch(raw);
-    const targetId = adapter.patchTargetId(patch);
-    const prev = accountById(targetId);
-    if (!prev) return;
-    applyRowUpdate(targetId, adapter.applyPatch(patch, prev));
-  }
-
-  function applyRowUpdate(targetId: string, next: TAccount): void {
-    const result = applyAccountPatch(accounts, rowVersions, avatarEpoch, adapter, targetId, next);
+  function applyRowUpdatesBatch(patches: ReadonlyMap<string, TAccount>): void {
+    const result = applyAccountPatches(accounts, rowVersions, avatarEpoch, adapter, patches);
     if (!result.changed) return;
     accounts = result.accounts;
     rowVersions = result.rowVersions;
     setAvatarEpoch(result.avatarEpoch);
     setPlatformAccountsCache(name, { accounts, accountIds });
-    if (targetId === selectedId) touchStatus();
+    if (selectedId && result.changedIds.has(selectedId)) touchStatus();
+  }
+
+  const patchCoalescer = createAccountPatchCoalescer<TAccount>({
+    onFlush: applyRowUpdatesBatch,
+  });
+
+  function applyPatchFromEvent(raw: unknown): void {
+    const patch = adapter.buildPatch(raw);
+    const targetId = adapter.patchTargetId(patch);
+    patchCoalescer.enqueue(targetId, () => accountById(targetId), (prev) => adapter.applyPatch(patch, prev));
   }
 
   function buildAccountRows(q: string, epochs: Record<string, number>): SearchResultRow[] {
@@ -1059,9 +1092,8 @@
     for (const extra of adapter.extraUpdateEvents ?? []) {
       offExtraUpdateEvents.push(Events.On(extra.name, (ev) => {
         const targetId = extra.targetId(ev.data);
-        const prev = targetId ? accountById(targetId) : undefined;
-        if (!prev) return;
-        applyRowUpdate(targetId, extra.apply(ev.data, prev));
+        if (!targetId) return;
+        patchCoalescer.enqueue(targetId, () => accountById(targetId), (prev) => extra.apply(ev.data, prev));
       }));
     }
 
@@ -1084,6 +1116,7 @@
 
   onDestroy(() => {
     accountLoadGuard.invalidate();
+    patchCoalescer.discard();
     for (const t of refreshTimers) clearTimeout(t);
     refreshTimers = [];
     clearTagExpiryTimer();
@@ -1161,7 +1194,9 @@
             {@const labelId = `${radioId}-label`}
             {@const descId = `${radioId}-desc`}
             {#if acc}
-              {@const a11yDescription = accountA11yDescription(acc, rid)}
+              {@const isSelected = selectedId === rid}
+              {@const formattedLastUsed = formatRowLastUsed(acc, $locale)}
+              {@const a11yDescription = accountA11yDescription(acc, isSelected, formattedLastUsed)}
               {@const nameStatus = adapter.nameStatus?.(acc) ?? null}
               {#key `${rid}-${avatarEpoch[rid] ?? 0}-${rowVersions[rid] ?? 0}`}
               <div class="acc_list_item_inner">
@@ -1287,7 +1322,7 @@
                   <slot name="account-after-stats" {acc} />
 
                   {#if adapter.shouldShowLastUsed(acc)}
-                    <p class="acc_lastused">{$t("Shell_LastUsed")}<br /><bdi>{formatLastLoginForLocale(adapter.lastUsed(acc), $locale)}</bdi></p>
+                    <p class="acc_lastused">{$t("Shell_LastUsed")}<br /><bdi>{formattedLastUsed}</bdi></p>
                   {/if}
 
                   <slot name="account-footer" {acc} />
