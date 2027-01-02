@@ -3,6 +3,7 @@ package actionlog
 import (
 	"errors"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -70,4 +71,63 @@ func TestRecord_redactsLabelledSecretsButKeepsAccountIdentifiers(t *testing.T) {
 			t.Fatalf("public identifier %q was removed from %q", public, got)
 		}
 	}
+}
+
+func TestSnapshotPruned_badConditionsAndRedaction(t *testing.T) {
+	Init()
+	// Empty op becomes "unknown", secrets in op/target/value/err are all redacted on Record.
+	Record("", "https://s.team/q/1/9999999999", "Authorization: Bearer SNAP_BEARER_SENTINEL", errors.New("password=SNAP_PASS_SENTINEL"))
+	Record("op:token=SNAP_OP_SENTINEL", "target_basic", "authorization=Basic_SNAP_BASIC_SENTINEL", nil)
+	for i := 0; i < 450; i++ {
+		Record("file:write", `C:\Steam\loginusers.vdf`, "ordinary_username", nil)
+	}
+	Record("steam:qr", "steam://openurl/https://s.team/q/2/8888888888", "refresh_token=SNAP_TAIL_SENTINEL", nil)
+
+	got := SnapshotPruned(DefaultPruneFirst, DefaultPruneLast)
+	if !strings.Contains(got, "op=unknown") {
+		t.Fatalf("expected empty op to normalize to unknown: %s", got)
+	}
+	if !strings.Contains(got, "53 lines omitted") {
+		t.Fatalf("expected 53 lines omitted in snapshot")
+	}
+	for _, secret := range []string{
+		"9999999999",
+		"SNAP_BEARER_SENTINEL",
+		"SNAP_PASS_SENTINEL",
+		"SNAP_OP_SENTINEL",
+		"SNAP_BASIC_SENTINEL",
+		"8888888888",
+		"SNAP_TAIL_SENTINEL",
+	} {
+		if strings.Contains(got, secret) {
+			t.Fatalf("secret %q leaked in pruned snapshot", secret)
+		}
+	}
+
+	// Negative bounds clamp to 0 and still return omission marker.
+	clamped := SnapshotPruned(-5, -10)
+	if !strings.Contains(clamped, "lines omitted") {
+		t.Fatalf("expected omission marker for clamped bounds, got %q", clamped)
+	}
+}
+
+func TestRecordAndSnapshotPruned_concurrent(t *testing.T) {
+	Init()
+	var wg sync.WaitGroup
+	for g := 0; g < 4; g++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; i < 100; i++ {
+				Record("file:write", "loginusers.vdf", "token=CONCURRENT_SECRET", nil)
+				if i%25 == 0 {
+					snap := SnapshotPruned(10, 20)
+					if strings.Contains(snap, "CONCURRENT_SECRET") {
+						t.Errorf("secret leaked during concurrent snapshot")
+					}
+				}
+			}
+		}()
+	}
+	wg.Wait()
 }
