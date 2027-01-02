@@ -2,6 +2,7 @@ package actionlog
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -50,14 +51,26 @@ func Record(op, target, value string, err error) {
 	op = logredact.RedactText(op)
 	target = logredact.RedactText(target)
 	value = logredact.RedactText(value)
-	line := fmt.Sprintf("%s op=%s target=%q outcome=%s",
-		time.Now().UTC().Format(time.RFC3339Nano), op, target, outcome)
+
+	var b strings.Builder
+	b.Grow(64 + len(op) + len(target) + len(value) + len(errMsg))
+	var scratch [128]byte
+	b.Write(time.Now().UTC().AppendFormat(scratch[:0], time.RFC3339Nano))
+	b.WriteString(" op=")
+	b.WriteString(op)
+	b.WriteString(" target=")
+	b.Write(strconv.AppendQuote(scratch[:0], target))
+	b.WriteString(" outcome=")
+	b.WriteString(outcome)
 	if value != "" {
-		line += fmt.Sprintf(" value=%q", value)
+		b.WriteString(" value=")
+		b.Write(strconv.AppendQuote(scratch[:0], value))
 	}
 	if errMsg != "" {
-		line += fmt.Sprintf(" err=%q", errMsg)
+		b.WriteString(" err=")
+		b.Write(strconv.AppendQuote(scratch[:0], errMsg))
 	}
+	line := b.String()
 
 	mu.Lock()
 	defer mu.Unlock()
@@ -69,6 +82,7 @@ func Record(op, target, value string, err error) {
 }
 
 // SnapshotPruned returns the buffered log, keeping the first firstN and last lastN lines when truncated.
+// Every line stored in lines is redacted on Record, so no redundant full-buffer RedactText pass is needed.
 func SnapshotPruned(firstN, lastN int) string {
 	mu.Lock()
 	defer mu.Unlock()
@@ -82,12 +96,20 @@ func SnapshotPruned(firstN, lastN int) string {
 		lastN = 0
 	}
 	if firstN+lastN >= len(lines) {
-		return logredact.RedactText(strings.Join(lines, "\n"))
+		return strings.Join(lines, "\n")
 	}
 	head := lines[:firstN]
 	tail := lines[len(lines)-lastN:]
 	omitted := len(lines) - firstN - lastN
+	totalLen := 48
+	for _, ln := range head {
+		totalLen += len(ln) + 1
+	}
+	for _, ln := range tail {
+		totalLen += len(ln) + 1
+	}
 	var b strings.Builder
+	b.Grow(totalLen)
 	for i, ln := range head {
 		if i > 0 {
 			b.WriteByte('\n')
@@ -102,5 +124,5 @@ func SnapshotPruned(firstN, lastN int) string {
 		b.WriteByte('\n')
 		b.WriteString(ln)
 	}
-	return logredact.RedactText(b.String())
+	return b.String()
 }
